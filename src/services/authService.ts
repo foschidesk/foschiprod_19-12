@@ -1,4 +1,4 @@
-import supabase, { SUPABASE_URL, SUPABASE_ANON_KEY, isSupabaseConfigured } from './supabase'
+import supabase, { isSupabaseConfigured } from './supabase'
 import db from './supabaseClient'
 import { validateStrongPassword } from '../utils/passwordPolicy'
 
@@ -35,10 +35,9 @@ function formatSupabaseCaptchaError(message?: string, fallback?: string): string
 
 export const authService = {
   /**
-   * Solicita el restablecimiento de contraseña para un usuario con rol de Administrador.
-   * Valida en PostgreSQL que la cuenta exista y tenga privilegios de admin (con rate-limit),
-   * registra la auditoría y envía el código OTP por correo vía Supabase Auth.
-   * Nunca retorna códigos secretos al cliente.
+   * Solicita el restablecimiento de contraseña vía Supabase Auth OTP.
+   * La respuesta siempre es uniforme para evitar enumeración de cuentas y el
+   * envío está protegido por Cloudflare Turnstile / rate limiting nativo de Auth.
    */
   async requestPasswordReset(email: string, captchaToken?: string | null): Promise<PasswordResetResponse> {
     const cleanEmail = (email || '').trim().toLowerCase()
@@ -50,29 +49,10 @@ export const authService = {
       return { success: false, error: 'Supabase Auth no está configurado.' }
     }
 
+    const uniformMessage =
+      'Si el correo pertenece a un administrador autorizado, recibirás las instrucciones en tu bandeja de entrada.'
+
     try {
-      // 1. Validar permisos admin, rate-limiting y registrar auditoría en PostgreSQL
-      const rpcUrl = `${SUPABASE_URL}/rest/v1/rpc/request_admin_password_reset`
-      const rpcRes = await fetch(rpcUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-          apikey: SUPABASE_ANON_KEY,
-        },
-        body: JSON.stringify({ p_email: cleanEmail }),
-      })
-
-      const rpcData = await rpcRes.json().catch(() => null)
-
-      if (!rpcRes.ok || !rpcData || rpcData.success === false) {
-        return {
-          success: false,
-          error: rpcData?.error || 'No fue posible iniciar el restablecimiento de clave. Verifica tu correo.',
-        }
-      }
-
-      // 2. Enviar correo de recuperación (con token OTP) vía Supabase Auth
       const redirectTo =
         typeof window !== 'undefined' ? `${window.location.origin}/login` : undefined
       const cleanCaptcha = (captchaToken || '').trim()
@@ -93,16 +73,12 @@ export const authService = {
 
       return {
         success: true,
-        message:
-          rpcData.message ||
-          'Si el correo pertenece a un administrador autorizado, recibirás las instrucciones en tu bandeja de entrada.',
-        expiresAt: rpcData.expires_at,
+        message: uniformMessage,
       }
-    } catch (err: any) {
-      console.error('Error in requestPasswordReset:', err)
+    } catch {
       return {
         success: false,
-        error: err?.message || 'Error de conexión con el servicio de autenticación.',
+        error: 'Error de conexión con el servicio de autenticación.',
       }
     }
   },

@@ -20,9 +20,31 @@ const MAX_KEYS_PER_REQUEST = 50
 const PORTAL_RL_WINDOW_MS = 10 * 60 * 1000
 const PORTAL_RL_MAX_REQUESTS = 30
 
-function isSafeStorageKey(key: string): boolean {
-  if (!key || key.length > 512) return false
-  if (key.includes('..') || key.startsWith('/') || key.includes('\\')) return false
+const CONTROL_CHAR_RE = /[\u0000-\u001f\u007f]/
+
+export function isSafeStorageKey(key: string): boolean {
+  if (!key || typeof key !== 'string') return false
+  if (key.length > 512) return false
+  if (key !== key.trim()) return false
+  if (CONTROL_CHAR_RE.test(key)) return false
+
+  let decoded = key
+  for (let pass = 0; pass < 2; pass += 1) {
+    try {
+      const next = decodeURIComponent(decoded)
+      if (next === decoded) break
+      decoded = next
+    } catch {
+      return false
+    }
+  }
+
+  for (const candidate of [key, decoded]) {
+    if (CONTROL_CHAR_RE.test(candidate)) return false
+    if (candidate.startsWith('/') || candidate.includes('\\') || candidate.includes('//')) return false
+    if (candidate.includes('..')) return false
+  }
+
   return true
 }
 
@@ -180,10 +202,36 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
   }
 
   const rawKeys = Array.isArray(body.fileKeys) ? body.fileKeys : []
-  const fileKeys: string[] = rawKeys
-    .filter((k: unknown): k is string => typeof k === 'string' && isSafeStorageKey(k.trim()))
-    .map((k: string) => k.trim())
-    .slice(0, MAX_KEYS_PER_REQUEST)
+  const candidateKeys: string[] = Array.from(
+    new Set(
+      rawKeys
+        .filter((k: unknown): k is string => typeof k === 'string' && isSafeStorageKey(k.trim()))
+        .map((k: string) => k.trim())
+        .slice(0, MAX_KEYS_PER_REQUEST)
+    )
+  )
+
+  if (candidateKeys.length === 0) {
+    sendJson(req, res, { signedUrls: {}, expiresIn }, 200, origin)
+    return
+  }
+
+  const { data: registeredRows, error: dbErr } = await supabaseAdmin
+    .from('project_files')
+    .select('file_key')
+    .in('file_key', candidateKeys)
+
+  if (dbErr || !Array.isArray(registeredRows)) {
+    sendJson(req, res, { error: 'No fue posible validar las referencias de archivos.' }, 500, origin)
+    return
+  }
+
+  const registeredKeys = new Set(
+    registeredRows
+      .map((row: any) => (typeof row?.file_key === 'string' ? row.file_key.trim() : ''))
+      .filter((k) => k && isSafeStorageKey(k))
+  )
+  const fileKeys = candidateKeys.filter((k) => registeredKeys.has(k))
 
   const signedUrls: Record<string, string> = {}
   await Promise.all(

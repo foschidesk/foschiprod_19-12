@@ -96,15 +96,10 @@ function computeClientHash(req: VercelRequest, sessionIdRaw?: unknown): string {
   return hashRateLimitIdentity(req, 'ai_proxy', sessionId)
 }
 
+const MAX_ADMIN_META_PER_10_MIN = 20
+
 function createGeminiClient(apiKey: string): GoogleGenAI {
-  return new GoogleGenAI({
-    apiKey,
-    httpOptions: {
-      headers: {
-        'User-Agent': 'aistudio-build',
-      },
-    },
-  })
+  return new GoogleGenAI({ apiKey })
 }
 
 async function checkRateLimit(): Promise<{ allowed: boolean; recentCount: number; retryAfterSeconds: number }> {
@@ -370,6 +365,23 @@ async function handleModels(
     return
   }
 
+  const metaRate = await checkDistributedRateLimit({
+    key: `rl:ai_proxy:admin_meta:${computeClientHash(req)}`,
+    limit: MAX_ADMIN_META_PER_10_MIN,
+    windowMs: RATE_LIMIT_WINDOW_MS,
+  })
+  if (!metaRate.allowed) {
+    const waitMins = Math.max(1, Math.ceil(metaRate.retryAfterSeconds / 60))
+    sendRateLimitExceeded(
+      req,
+      res,
+      `Demasiadas consultas de modelos. Esperá ${waitMins} min.`,
+      metaRate.retryAfterSeconds,
+      origin
+    )
+    return
+  }
+
   const key = (process.env.GROQ_API_KEY || '').trim()
   if (!key) {
     sendJson(req, res, { models: [], apiKeyConfigured: false, error: 'GROQ_API_KEY no configurada en el servidor.' }, 200, origin)
@@ -418,6 +430,23 @@ async function handleCheck(
   }
   if (provider !== 'gemini' && provider !== 'groq') {
     sendJson(req, res, { available: false, error: 'Proveedor no soportado.' }, 400, origin)
+    return
+  }
+
+  const metaRate = await checkDistributedRateLimit({
+    key: `rl:ai_proxy:admin_meta:${computeClientHash(req)}`,
+    limit: MAX_ADMIN_META_PER_10_MIN,
+    windowMs: RATE_LIMIT_WINDOW_MS,
+  })
+  if (!metaRate.allowed) {
+    const waitMins = Math.max(1, Math.ceil(metaRate.retryAfterSeconds / 60))
+    sendRateLimitExceeded(
+      req,
+      res,
+      `Demasiadas comprobaciones de proveedor. Esperá ${waitMins} min.`,
+      metaRate.retryAfterSeconds,
+      origin
+    )
     return
   }
 

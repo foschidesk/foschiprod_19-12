@@ -10,6 +10,19 @@ const STATIC_ALLOWED_ORIGINS = new Set([
 
 const MEMORY_RL_MAX_KEYS = 2000
 const memoryRateLimitBuckets = new Map<string, number[]>()
+let warnedMissingUpstash = false
+
+export function isProductionRuntime(): boolean {
+  return process.env.VERCEL_ENV === 'production' || process.env.NODE_ENV === 'production'
+}
+
+export function resetMemoryRateLimitBuckets(): void {
+  memoryRateLimitBuckets.clear()
+}
+
+export function getMemoryRateLimitBucketCount(): number {
+  return memoryRateLimitBuckets.size
+}
 
 export function getHeader(req: VercelRequest, name: string): string | null {
   const val = req.headers[name.toLowerCase()]
@@ -45,12 +58,28 @@ export function hashString(value: string): string {
     .slice(0, 24)
 }
 
-function checkMemoryRateLimit(
+function evictMemoryRateLimitBuckets(cutoff: number, maxKeys: number): void {
+  for (const [bucketKey, timestamps] of memoryRateLimitBuckets) {
+    const newest = timestamps[timestamps.length - 1]
+    if (newest === undefined || newest < cutoff) {
+      memoryRateLimitBuckets.delete(bucketKey)
+    }
+  }
+  while (memoryRateLimitBuckets.size >= maxKeys) {
+    const oldestKey = memoryRateLimitBuckets.keys().next().value
+    if (oldestKey === undefined) break
+    memoryRateLimitBuckets.delete(oldestKey)
+  }
+}
+
+export function checkMemoryRateLimit(
   key: string,
   limit: number,
-  windowMs: number
+  windowMs: number,
+  options?: { maxKeys?: number; now?: number }
 ): { allowed: boolean; count: number; retryAfterSeconds: number } {
-  const now = Date.now()
+  const now = options?.now ?? Date.now()
+  const maxKeys = options?.maxKeys ?? MEMORY_RL_MAX_KEYS
   const cutoff = now - windowMs
   const existing = memoryRateLimitBuckets.get(key) || []
   let firstValid = 0
@@ -60,14 +89,18 @@ function checkMemoryRateLimit(
   const fresh = firstValid > 0 ? existing.slice(firstValid) : existing
 
   if (fresh.length >= limit) {
+    // Refresh insertion order to approximate LRU eviction
+    memoryRateLimitBuckets.delete(key)
     memoryRateLimitBuckets.set(key, fresh)
     const oldestTs = fresh[0] ?? now
     const retryAfterSeconds = Math.max(1, Math.ceil((oldestTs + windowMs - now) / 1000))
     return { allowed: false, count: fresh.length, retryAfterSeconds }
   }
 
-  if (memoryRateLimitBuckets.size >= MEMORY_RL_MAX_KEYS && !memoryRateLimitBuckets.has(key)) {
-    memoryRateLimitBuckets.clear()
+  if (!memoryRateLimitBuckets.has(key) && memoryRateLimitBuckets.size >= maxKeys) {
+    evictMemoryRateLimitBuckets(cutoff, maxKeys)
+  } else if (memoryRateLimitBuckets.has(key)) {
+    memoryRateLimitBuckets.delete(key)
   }
 
   fresh.push(now)
@@ -125,11 +158,18 @@ export async function checkDistributedRateLimit(options: {
     }
   }
 
+  if (!warnedMissingUpstash && isProductionRuntime()) {
+    warnedMissingUpstash = true
+    console.warn(
+      '[rate-limit] Upstash Redis no está configurado en producción; usando ventana en memoria por instancia.'
+    )
+  }
+
   const mem = checkMemoryRateLimit(key, limit, windowMs)
   return { ...mem, backend: 'memory' }
 }
 
-function buildAllowedTurnstileHostnames(req?: VercelRequest): Set<string> {
+export function buildAllowedTurnstileHostnames(): Set<string> {
   const configured = (process.env.TURNSTILE_HOSTNAMES || '')
     .split(',')
     .map((h) => h.trim().toLowerCase())
@@ -160,12 +200,9 @@ function buildAllowedTurnstileHostnames(req?: VercelRequest): Set<string> {
     addUrlHost(item)
   }
 
-  if (req) {
-    const reqHost = (getHeader(req, 'x-forwarded-host') || getHeader(req, 'host') || '').split(',')[0]?.trim()
-    if (reqHost) {
-      const hostOnly = reqHost.split(':')[0]?.trim().toLowerCase()
-      if (hostOnly) hosts.add(hostOnly)
-    }
+  if (!isProductionRuntime()) {
+    hosts.add('localhost')
+    hosts.add('127.0.0.1')
   }
 
   return hosts
@@ -173,8 +210,8 @@ function buildAllowedTurnstileHostnames(req?: VercelRequest): Set<string> {
 
 /**
  * Verifies a Cloudflare Turnstile token when TURNSTILE_SECRET_KEY (or TURNSTILE_SECRET) is configured.
- * Checks success === true, expected action (when provided), and hostname allowlist.
- * Gracefully passes with configured=false when no secret key is configured yet.
+ * Checks success === true, expected action (when provided), and strict env-based hostname allowlist.
+ * Fails closed in production runtimes unless ALLOW_UNCONFIGURED_TURNSTILE_DEV=true outside Vercel prod.
  */
 export async function verifyTurnstileToken(
   token: unknown,
@@ -182,7 +219,9 @@ export async function verifyTurnstileToken(
 ): Promise<{ success: boolean; configured: boolean; error?: string }> {
   const secret = (process.env.TURNSTILE_SECRET_KEY || process.env.TURNSTILE_SECRET || '').trim()
   if (!secret) {
-    if (process.env.VERCEL_ENV === 'production') {
+    const explicitLocalBypass =
+      process.env.VERCEL_ENV !== 'production' && process.env.ALLOW_UNCONFIGURED_TURNSTILE_DEV === 'true'
+    if (isProductionRuntime() && !explicitLocalBypass) {
       return {
         success: false,
         configured: false,
@@ -250,7 +289,7 @@ export async function verifyTurnstileToken(
     }
 
     if (data.hostname) {
-      const allowedHosts = buildAllowedTurnstileHostnames(opts.req)
+      const allowedHosts = buildAllowedTurnstileHostnames()
       if (!allowedHosts.has(data.hostname.trim().toLowerCase())) {
         return {
           success: false,
@@ -270,45 +309,44 @@ export async function verifyTurnstileToken(
   }
 }
 
-export function isAllowedOrigin(req: VercelRequest, origin: string | null): boolean {
+export function isAllowedOrigin(_req: VercelRequest, origin: string | null): boolean {
   if (!origin) return true
 
-  const host = getHeader(req, 'x-forwarded-host') || getHeader(req, 'host')
-  if (host) {
-    try {
-      const parsed = new URL(origin)
-      const isLocalHost = /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(host)
-      if (parsed.host === host && (parsed.protocol === 'https:' || isLocalHost)) {
-        return true
-      }
-    } catch {
-      return false
-    }
+  let parsedOrigin: string
+  try {
+    parsedOrigin = new URL(origin).origin
+  } catch {
+    return false
   }
+  if (parsedOrigin !== origin) return false
 
   const extra = (process.env.ALLOWED_ORIGINS || '')
     .split(',')
-    .map((s) => s.trim())
+    .map((s) => s.trim().replace(/\/$/, ''))
     .filter(Boolean)
 
   const siteUrl = (process.env.SITE_URL || process.env.VITE_SITE_URL || '').trim().replace(/\/$/, '')
   const prodUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.trim().replace(/^https?:\/\//, '').replace(/\/$/, '')}`
     : ''
-  const vercelUrl = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : ''
+  const vercelUrl = process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL.trim().replace(/^https?:\/\//, '').replace(/\/$/, '')}`
+    : ''
 
   if (
-    STATIC_ALLOWED_ORIGINS.has(origin) ||
-    extra.includes(origin) ||
-    (siteUrl && origin === siteUrl) ||
-    (prodUrl && origin === prodUrl) ||
-    (vercelUrl && origin === vercelUrl)
+    STATIC_ALLOWED_ORIGINS.has(parsedOrigin) ||
+    extra.includes(parsedOrigin) ||
+    (siteUrl && parsedOrigin === siteUrl) ||
+    (prodUrl && parsedOrigin === prodUrl) ||
+    (vercelUrl && parsedOrigin === vercelUrl)
   ) {
     return true
   }
 
-  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) return true
-  if (/^https:\/\/ais-(dev|pre)-[a-z0-9-]+\.[a-z0-9.-]+\.run\.app$/i.test(origin)) return true
+  if (!isProductionRuntime() && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(parsedOrigin)) {
+    return true
+  }
+  if (/^https:\/\/ais-(dev|pre)-[a-z0-9-]+\.[a-z0-9.-]+\.run\.app$/i.test(parsedOrigin)) return true
   return false
 }
 
