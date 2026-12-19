@@ -454,11 +454,11 @@ export default function BlogPage() {
           title: item.title,
           excerpt: item.excerpt || item.content.slice(0, 150) + '...',
           content: item.content,
-          category: item.category || 'Inteligencia Artificial',
+          category: item.category || (isEn ? 'Artificial Intelligence' : 'Inteligencia Artificial'),
           readTime: item.read_time || '5 min',
           date: item.created_at || new Date().toISOString(),
           image: item.image_emoji || '🤖',
-          tags: item.tags && item.tags.length > 0 ? item.tags : ['IA', 'Tecnología'],
+          tags: item.tags && item.tags.length > 0 ? item.tags : isEn ? ['AI', 'Technology'] : ['IA', 'Tecnología'],
           isFromDb: true,
           slug: item.slug,
         }))
@@ -472,7 +472,7 @@ export default function BlogPage() {
       setIsLoading(false)
     }
     return []
-  }, [])
+  }, [isEn])
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' })

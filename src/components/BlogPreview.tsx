@@ -105,7 +105,7 @@ export default function BlogPreview() {
             slug: item.slug,
             title: item.title,
             excerpt: item.excerpt || item.content.slice(0, 150) + '...',
-            category: item.category || 'Inteligencia Artificial',
+            category: item.category || (isEn ? 'Artificial Intelligence' : 'Inteligencia Artificial'),
             readTime: item.read_time || '5 min',
             date: item.created_at || new Date().toISOString(),
           }))
@@ -128,7 +128,7 @@ export default function BlogPreview() {
       active = false
       window.removeEventListener(APP_EVENTS.ARTICLE_CREATED, handleCreated)
     }
-  }, [])
+  }, [isEn])
 
   const articles: PreviewArticle[] =
     dbArticles && dbArticles.length > 0

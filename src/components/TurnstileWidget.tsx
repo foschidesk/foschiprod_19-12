@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTheme } from '../context/ThemeContext'
+import { useLanguage } from '../context/LanguageContext'
 
 declare global {
   interface Window {
@@ -79,6 +80,7 @@ export default function TurnstileWidget({
   className = '',
 }: TurnstileWidgetProps) {
   const { theme } = useTheme()
+  const { isEn } = useLanguage()
   const containerRef = useRef<HTMLDivElement>(null)
   const widgetIdRef = useRef<string | null>(null)
   const callbackRef = useRef(onTokenChange)
@@ -164,12 +166,16 @@ export default function TurnstileWidget({
       <div ref={containerRef} />
       {widgetStatus === 'loading' && (
         <p className="mt-1.5 text-[11px] text-slate-500 dark:text-gray-400">
-          Cargando verificación anti-bot...
+          {isEn ? 'Loading anti-bot verification...' : 'Cargando verificación anti-bot...'}
         </p>
       )}
       {widgetStatus === 'error' && (
         <div className="mt-1.5 flex items-center gap-2 text-[11px] text-amber-500">
-          <span>No pudimos cargar la verificación anti-bot.</span>
+          <span>
+            {isEn
+              ? 'We could not load the anti-bot verification.'
+              : 'No pudimos cargar la verificación anti-bot.'}
+          </span>
           <button
             type="button"
             onClick={() => {
@@ -178,7 +184,7 @@ export default function TurnstileWidget({
             }}
             className="underline font-semibold hover:text-amber-400 cursor-pointer"
           >
-            Reintentar
+            {isEn ? 'Retry' : 'Reintentar'}
           </button>
         </div>
       )}

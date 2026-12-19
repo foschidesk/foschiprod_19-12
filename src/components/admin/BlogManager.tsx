@@ -1,27 +1,19 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import {
+  AlertCircle,
   BookOpen,
-  Plus,
-  Search,
-  Edit3,
-  Trash2,
-  Eye,
-  EyeOff,
-  ExternalLink,
-  RefreshCw,
-  Loader2,
-  X,
-  Save,
-  FileText,
-  Sparkles,
   CheckCircle2,
   Clock,
-  Tag,
-  AlertCircle,
+  ExternalLink,
+  Eye,
+  FileText,
+  Loader2,
+  Plus,
+  RefreshCw,
+  Search,
 } from 'lucide-react'
 import { useTheme } from '../../context/ThemeContext'
 import { useToast } from '../../context/ToastContext'
-import { useAccessibleModal } from '../../hooks/useAccessibleModal'
 import { blogService, type BlogArticle } from '../../services/backend'
 import { APP_EVENTS } from '../../utils/appEvents'
 import {
@@ -33,133 +25,18 @@ import {
   slugifyBlogTitle,
   validateBlogArticleInput,
 } from '../../utils/blogEditorial'
+import { BlogArticleCard } from './blog/BlogArticleCard'
+import { BlogArticleModal } from './blog/BlogArticleModal'
+import {
+  computeBlogStats,
+  createEmptyBlogForm,
+  type ArticleFormState,
+  type BlogFormFieldErrors,
+} from './blog/blogTypes'
 
 interface BlogManagerProps {
   onTotalCountChange?: (count: number) => void
   onOpenPublicBlog?: () => void
-}
-
-interface ArticleFormState {
-  title: string
-  slug: string
-  excerpt: string
-  content: string
-  category: string
-  tagsInput: string
-  image_emoji: string
-  read_time: string
-  author: string
-  is_published: boolean
-}
-
-const EMOJI_PRESETS = ['🤖', '⚡', '🌐', '💼', '🛒', '🚚', '📝', '📊', '🚀', '💡']
-
-function createEmptyForm(): ArticleFormState {
-  return {
-    title: '',
-    slug: '',
-    excerpt: '',
-    content: '',
-    category: BLOG_CATEGORIES[0],
-    tagsInput: '',
-    image_emoji: defaultEmojiForCategory(BLOG_CATEGORIES[0]),
-    read_time: '1 min',
-    author: 'Equipo FoschiDesk_',
-    is_published: false,
-  }
-}
-
-function renderInlineMarkdown(text: string, isDark: boolean) {
-  const parts = text.split(/(\*\*[^*]+\*\*)/)
-  return parts.map((part, i) => {
-    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
-      return (
-        <strong key={i} className={`font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-          {part.slice(2, -2)}
-        </strong>
-      )
-    }
-    const italicParts = part.split(/(\*[^*]+\*)/)
-    return italicParts.map((ip, j) => {
-      if (ip.startsWith('*') && ip.endsWith('*') && ip.length > 2 && !ip.startsWith('**')) {
-        return (
-          <em key={`${i}-${j}`} className={isDark ? 'text-cyan-300' : 'text-cyan-700'}>
-            {ip.slice(1, -1)}
-          </em>
-        )
-      }
-      return <span key={`${i}-${j}`}>{ip}</span>
-    })
-  })
-}
-
-function MarkdownPreview({ content, title, isDark }: { content: string; title: string; isDark: boolean }) {
-  if (!content.trim()) {
-    return (
-      <div className={`py-10 text-center text-xs ${isDark ? 'text-gray-500' : 'text-slate-400'}`}>
-        Escribí contenido en la pestaña «Escribir» para previsualizar el artículo.
-      </div>
-    )
-  }
-
-  const lines = content.split('\n')
-  return (
-    <div className="space-y-2 text-sm leading-relaxed">
-      {title.trim() && (
-        <h1 className={`text-xl font-bold pb-2 border-b ${isDark ? 'text-white border-gray-800' : 'text-slate-900 border-slate-200'}`}>
-          {title}
-        </h1>
-      )}
-      {lines.map((line, index) => {
-        if (line.startsWith('### ')) {
-          return (
-            <h3 key={index} className={`text-base font-bold pt-3 ${isDark ? 'text-cyan-300' : 'text-cyan-700'}`}>
-              {line.slice(4)}
-            </h3>
-          )
-        }
-        if (line.startsWith('## ')) {
-          return (
-            <h2 key={index} className={`text-lg font-bold pt-4 ${isDark ? 'text-white' : 'text-slate-900'}`}>
-              {line.slice(3)}
-            </h2>
-          )
-        }
-        if (line.startsWith('# ')) {
-          if (line.slice(2).trim().toLowerCase() === title.trim().toLowerCase()) {
-            return null
-          }
-          return (
-            <h2 key={index} className={`text-xl font-bold pt-4 ${isDark ? 'text-white' : 'text-slate-900'}`}>
-              {line.slice(2)}
-            </h2>
-          )
-        }
-        if (line.startsWith('- ')) {
-          return (
-            <li key={index} className={`ml-5 list-disc ${isDark ? 'text-gray-300' : 'text-slate-700'}`}>
-              {renderInlineMarkdown(line.slice(2), isDark)}
-            </li>
-          )
-        }
-        if (/^\d+\.\s/.test(line)) {
-          return (
-            <p key={index} className={`pl-1 ${isDark ? 'text-gray-300' : 'text-slate-700'}`}>
-              {renderInlineMarkdown(line, isDark)}
-            </p>
-          )
-        }
-        if (line.trim() === '') {
-          return <div key={index} className="h-1.5" aria-hidden="true" />
-        }
-        return (
-          <p key={index} className={isDark ? 'text-gray-300' : 'text-slate-700'}>
-            {renderInlineMarkdown(line, isDark)}
-          </p>
-        )
-      })}
-    </div>
-  )
 }
 
 export default function BlogManager({ onTotalCountChange, onOpenPublicBlog }: BlogManagerProps) {
@@ -177,17 +54,15 @@ export default function BlogManager({ onTotalCountChange, onOpenPublicBlog }: Bl
 
   const [modalOpen, setModalOpen] = useState(false)
   const [editingArticle, setEditingArticle] = useState<BlogArticle | null>(null)
-  const [form, setForm] = useState<ArticleFormState>(createEmptyForm)
+  const [form, setForm] = useState<ArticleFormState>(createEmptyBlogForm)
   const [slugTouched, setSlugTouched] = useState(false)
   const [editorTab, setEditorTab] = useState<'write' | 'preview'>('write')
-  const [fieldErrors, setFieldErrors] = useState<Partial<Record<'title' | 'slug' | 'content' | 'category', string>>>({})
+  const [fieldErrors, setFieldErrors] = useState<BlogFormFieldErrors>({})
   const [saving, setSaving] = useState(false)
 
   const [togglingId, setTogglingId] = useState<string | null>(null)
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
   const [deletingId, setDeletingId] = useState<string | null>(null)
-
-  const modalRef = useRef<HTMLDivElement | null>(null)
 
   const closeModal = useCallback(() => {
     if (saving) return
@@ -195,8 +70,6 @@ export default function BlogManager({ onTotalCountChange, onOpenPublicBlog }: Bl
     setEditingArticle(null)
     setFieldErrors({})
   }, [saving])
-
-  useAccessibleModal(modalOpen, modalRef, closeModal)
 
   const loadArticles = useCallback(async () => {
     setLoading(true)
@@ -229,12 +102,7 @@ export default function BlogManager({ onTotalCountChange, onOpenPublicBlog }: Bl
     }
   }, [loadArticles])
 
-  const stats = useMemo(() => {
-    const published = articles.filter((a) => a.is_published).length
-    const drafts = articles.length - published
-    const totalViews = articles.reduce((sum, a) => sum + (Number(a.views) || 0), 0)
-    return { total: articles.length, published, drafts, totalViews }
-  }, [articles])
+  const stats = useMemo(() => computeBlogStats(articles), [articles])
 
   const availableCategories = useMemo(() => {
     const set = new Set<string>(BLOG_CATEGORIES)
@@ -263,7 +131,7 @@ export default function BlogManager({ onTotalCountChange, onOpenPublicBlog }: Bl
 
   const openCreateModal = () => {
     setEditingArticle(null)
-    setForm(createEmptyForm())
+    setForm(createEmptyBlogForm())
     setSlugTouched(false)
     setEditorTab('write')
     setFieldErrors({})
@@ -308,7 +176,7 @@ export default function BlogManager({ onTotalCountChange, onOpenPublicBlog }: Bl
     if (fieldErrors.content) setFieldErrors((prev) => ({ ...prev, content: undefined }))
   }
 
-  const handleSave = async (e: React.FormEvent) => {
+  const handleSave = async (e: FormEvent) => {
     e.preventDefault()
     const validation = validateBlogArticleInput({
       title: form.title,
@@ -597,487 +465,44 @@ export default function BlogManager({ onTotalCountChange, onOpenPublicBlog }: Bl
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {filteredArticles.map((article) => {
-            const isConfirmingDelete = confirmDeleteId === article.id
-            const isToggling = togglingId === article.id
-            const isDeleting = deletingId === article.id
-
-            return (
-              <article
-                key={article.id}
-                className={`p-5 rounded-2xl border flex flex-col justify-between transition-all ${cardSurface} ${
-                  isDark ? 'hover:border-cyan-500/30' : 'hover:border-cyan-500/50'
-                }`}
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-2 mb-3">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="text-xl shrink-0" aria-hidden="true">
-                        {article.image_emoji || defaultEmojiForCategory(article.category)}
-                      </span>
-                      <span className={`px-2 py-0.5 rounded-lg text-[11px] font-medium truncate ${
-                        isDark ? 'bg-cyan-500/10 text-cyan-300' : 'bg-cyan-50 text-cyan-700'
-                      }`}>
-                        {article.category}
-                      </span>
-                    </div>
-
-                    <span className={`px-2 py-0.5 rounded-lg text-[11px] font-semibold shrink-0 border ${
-                      article.is_published
-                        ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
-                        : 'bg-amber-500/10 text-amber-500 border-amber-500/20'
-                    }`}>
-                      {article.is_published ? 'Publicado' : 'Borrador'}
-                    </span>
-                  </div>
-
-                  <h3 className={`font-bold text-base mb-2 line-clamp-2 ${
-                    isDark ? 'text-white' : 'text-slate-900'
-                  }`}>
-                    {article.title}
-                  </h3>
-
-                  <p className={`text-xs line-clamp-3 leading-relaxed mb-3 ${
-                    isDark ? 'text-gray-400' : 'text-slate-600'
-                  }`}>
-                    {article.excerpt || generateExcerpt(article.content || '', 140)}
-                  </p>
-
-                  <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] mb-3 ${
-                    isDark ? 'text-gray-500' : 'text-slate-400'
-                  }`}>
-                    <span className="font-mono truncate max-w-[180px]" title={`/${article.slug}`}>
-                      /{article.slug}
-                    </span>
-                    <span>• {article.read_time || '1 min'}</span>
-                    <span>• {article.views || 0} vistas</span>
-                  </div>
-                </div>
-
-                {/* Actions */}
-                <div className={`pt-3 border-t ${isDark ? 'border-gray-800/80' : 'border-slate-100'}`}>
-                  {isConfirmingDelete ? (
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-medium text-red-500">
-                        ¿Eliminar permanentemente?
-                      </span>
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteId(null)}
-                          disabled={isDeleting}
-                          className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium border ${
-                            isDark
-                              ? 'border-gray-700 text-gray-300 hover:bg-gray-800'
-                              : 'border-slate-300 text-slate-600 hover:bg-slate-100'
-                          }`}
-                        >
-                          Cancelar
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(article)}
-                          disabled={isDeleting}
-                          className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-red-600 hover:bg-red-500 text-white inline-flex items-center gap-1"
-                        >
-                          {isDeleting && <Loader2 className="w-3 h-3 animate-spin" />}
-                          <span>Eliminar</span>
-                        </button>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => openEditModal(article)}
-                          className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border inline-flex items-center gap-1 transition-colors ${
-                            isDark
-                              ? 'bg-gray-800/80 border-gray-700 text-gray-200 hover:border-cyan-500/40'
-                              : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
-                          }`}
-                        >
-                          <Edit3 className="w-3.5 h-3.5" />
-                          <span>Editar</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => handleTogglePublished(article)}
-                          disabled={isToggling}
-                          className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border inline-flex items-center gap-1 transition-colors ${
-                            article.is_published
-                              ? isDark
-                                ? 'border-amber-500/30 text-amber-400 hover:bg-amber-500/10'
-                                : 'border-amber-300 text-amber-700 hover:bg-amber-50'
-                              : isDark
-                              ? 'border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10'
-                              : 'border-emerald-300 text-emerald-700 hover:bg-emerald-50'
-                          }`}
-                        >
-                          {isToggling ? (
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          ) : article.is_published ? (
-                            <EyeOff className="w-3.5 h-3.5" />
-                          ) : (
-                            <Eye className="w-3.5 h-3.5" />
-                          )}
-                          <span>{article.is_published ? 'Borrador' : 'Publicar'}</span>
-                        </button>
-                      </div>
-
-                      <div className="flex items-center gap-1">
-                        {article.is_published && (
-                          <a
-                            href={`/blog?post=${encodeURIComponent(article.slug)}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            title="Abrir artículo público"
-                            className={`p-1.5 rounded-lg transition-colors ${
-                              isDark ? 'text-gray-400 hover:text-cyan-300 hover:bg-gray-800' : 'text-slate-500 hover:text-cyan-700 hover:bg-slate-100'
-                            }`}
-                          >
-                            <ExternalLink className="w-3.5 h-3.5" />
-                          </a>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteId(article.id)}
-                          title="Eliminar artículo"
-                          aria-label={`Eliminar ${article.title}`}
-                          className={`p-1.5 rounded-lg transition-colors ${
-                            isDark ? 'text-gray-400 hover:text-red-400 hover:bg-red-500/10' : 'text-slate-500 hover:text-red-600 hover:bg-red-50'
-                          }`}
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </article>
-            )
-          })}
+          {filteredArticles.map((article) => (
+            <BlogArticleCard
+              key={article.id}
+              article={article}
+              isDark={isDark}
+              cardSurface={cardSurface}
+              isConfirmingDelete={confirmDeleteId === article.id}
+              isToggling={togglingId === article.id}
+              isDeleting={deletingId === article.id}
+              onEdit={openEditModal}
+              onTogglePublished={handleTogglePublished}
+              onRequestDelete={setConfirmDeleteId}
+              onCancelDelete={() => setConfirmDeleteId(null)}
+              onConfirmDelete={handleDelete}
+            />
+          ))}
         </div>
       )}
 
-      {/* Create / Edit Modal */}
-      {modalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-6 bg-black/65 backdrop-blur-xs"
-          role="presentation"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) closeModal()
-          }}
-        >
-          <div
-            ref={modalRef}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="blog-editor-title"
-            className={`w-full max-w-4xl max-h-[92dvh] rounded-2xl border flex flex-col overflow-hidden shadow-2xl ${
-              isDark ? 'bg-gray-900 border-gray-800 text-white' : 'bg-white border-slate-200 text-slate-900'
-            }`}
-          >
-            {/* Modal Header */}
-            <div className={`shrink-0 px-4 sm:px-5 py-3.5 sm:py-4 border-b flex items-center justify-between gap-3 ${
-              isDark ? 'border-gray-800' : 'border-slate-200'
-            }`}>
-              <div className="flex items-center gap-2.5 min-w-0">
-                <Sparkles className="w-5 h-5 text-cyan-500 shrink-0" />
-                <h3 id="blog-editor-title" className="text-base sm:text-lg font-bold truncate">
-                  {editingArticle ? 'Editar Artículo' : 'Nuevo Artículo del Blog'}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={closeModal}
-                disabled={saving}
-                aria-label="Cerrar editor"
-                className={`p-1.5 rounded-lg transition-colors shrink-0 ${
-                  isDark ? 'text-gray-400 hover:text-white hover:bg-gray-800' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'
-                }`}
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Modal Form Body */}
-            <form onSubmit={handleSave} className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="md:col-span-2">
-                  <label className={`block text-xs font-semibold mb-1.5 ${isDark ? 'text-gray-300' : 'text-slate-700'}`}>
-                    Título *
-                  </label>
-                  <input
-                    type="text"
-                    value={form.title}
-                    onChange={(e) => handleTitleChange(e.target.value)}
-                    placeholder="Ej: Cómo automatizar la atención por WhatsApp en tu PyME"
-                    className={inputClasses}
-                  />
-                  {fieldErrors.title && <p className="text-xs text-red-500 mt-1">{fieldErrors.title}</p>}
-                </div>
-
-                <div>
-                  <label className={`block text-xs font-semibold mb-1.5 ${isDark ? 'text-gray-300' : 'text-slate-700'}`}>
-                    Slug (URL) *
-                  </label>
-                  <input
-                    type="text"
-                    value={form.slug}
-                    onChange={(e) => {
-                      setSlugTouched(true)
-                      setForm((prev) => ({ ...prev, slug: e.target.value }))
-                      if (fieldErrors.slug) setFieldErrors((prev) => ({ ...prev, slug: undefined }))
-                    }}
-                    placeholder="como-automatizar-whatsapp-pyme"
-                    className={`${inputClasses} font-mono text-xs`}
-                  />
-                  {fieldErrors.slug && <p className="text-xs text-red-500 mt-1">{fieldErrors.slug}</p>}
-                </div>
-
-                <div>
-                  <label className={`block text-xs font-semibold mb-1.5 ${isDark ? 'text-gray-300' : 'text-slate-700'}`}>
-                    Categoría *
-                  </label>
-                  <select
-                    value={form.category}
-                    onChange={(e) => {
-                      const nextCat = e.target.value
-                      setForm((prev) => ({
-                        ...prev,
-                        category: nextCat,
-                        image_emoji: editingArticle ? prev.image_emoji : defaultEmojiForCategory(nextCat),
-                      }))
-                    }}
-                    className={inputClasses}
-                  >
-                    {availableCategories.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {cat}
-                      </option>
-                    ))}
-                  </select>
-                  {fieldErrors.category && <p className="text-xs text-red-500 mt-1">{fieldErrors.category}</p>}
-                </div>
-
-                <div>
-                  <label className={`block text-xs font-semibold mb-1.5 ${isDark ? 'text-gray-300' : 'text-slate-700'}`}>
-                    Autor
-                  </label>
-                  <input
-                    type="text"
-                    value={form.author}
-                    onChange={(e) => setForm((prev) => ({ ...prev, author: e.target.value }))}
-                    placeholder="Equipo FoschiDesk_"
-                    className={inputClasses}
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className={`block text-xs font-semibold mb-1.5 ${isDark ? 'text-gray-300' : 'text-slate-700'}`}>
-                      Lectura
-                    </label>
-                    <input
-                      type="text"
-                      value={form.read_time}
-                      onChange={(e) => setForm((prev) => ({ ...prev, read_time: e.target.value }))}
-                      placeholder="4 min"
-                      className={inputClasses}
-                    />
-                  </div>
-                  <div>
-                    <label className={`block text-xs font-semibold mb-1.5 ${isDark ? 'text-gray-300' : 'text-slate-700'}`}>
-                      Emoji
-                    </label>
-                    <input
-                      type="text"
-                      value={form.image_emoji}
-                      onChange={(e) => setForm((prev) => ({ ...prev, image_emoji: e.target.value.slice(0, 4) }))}
-                      className={`${inputClasses} text-center text-base`}
-                    />
-                  </div>
-                </div>
-
-                <div className="md:col-span-2 flex flex-wrap items-center gap-1.5">
-                  <span className={`text-[11px] mr-1 ${isDark ? 'text-gray-500' : 'text-slate-400'}`}>
-                    Emojis rápidos:
-                  </span>
-                  {EMOJI_PRESETS.map((em) => (
-                    <button
-                      key={em}
-                      type="button"
-                      onClick={() => setForm((prev) => ({ ...prev, image_emoji: em }))}
-                      className={`w-8 h-8 rounded-lg border text-sm transition-colors ${
-                        form.image_emoji === em
-                          ? 'border-cyan-500 bg-cyan-500/15'
-                          : isDark
-                          ? 'border-gray-800 hover:bg-gray-800'
-                          : 'border-slate-200 hover:bg-slate-100'
-                      }`}
-                    >
-                      {em}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="md:col-span-2">
-                  <label className={`block text-xs font-semibold mb-1.5 flex items-center gap-1 ${isDark ? 'text-gray-300' : 'text-slate-700'}`}>
-                    <Tag className="w-3.5 h-3.5 text-cyan-500" />
-                    <span>Tags (separados por coma)</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={form.tagsInput}
-                    onChange={(e) => setForm((prev) => ({ ...prev, tagsInput: e.target.value }))}
-                    placeholder="IA, WhatsApp, Automatización, PyMEs"
-                    className={inputClasses}
-                  />
-                </div>
-
-                <div className="md:col-span-2">
-                  <div className="flex items-center justify-between mb-1.5">
-                    <label className={`block text-xs font-semibold ${isDark ? 'text-gray-300' : 'text-slate-700'}`}>
-                      Resumen / Extracto SEO
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() => setForm((prev) => ({ ...prev, excerpt: generateExcerpt(prev.content, 160) }))}
-                      className="text-[11px] text-cyan-500 hover:underline font-medium"
-                    >
-                      Autogenerar desde contenido
-                    </button>
-                  </div>
-                  <textarea
-                    rows={2}
-                    value={form.excerpt}
-                    onChange={(e) => setForm((prev) => ({ ...prev, excerpt: e.target.value }))}
-                    placeholder="Si lo dejás vacío, se genera automáticamente desde el contenido."
-                    className={inputClasses}
-                  />
-                </div>
-
-                {/* Markdown Editor + Safe Preview */}
-                <div className="md:col-span-2 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <label className={`text-xs font-semibold ${isDark ? 'text-gray-300' : 'text-slate-700'}`}>
-                      Contenido (Markdown) *
-                    </label>
-                    <div className={`inline-flex rounded-lg border p-0.5 ${
-                      isDark ? 'bg-gray-950 border-gray-800' : 'bg-slate-100 border-slate-200'
-                    }`}>
-                      <button
-                        type="button"
-                        onClick={() => setEditorTab('write')}
-                        className={`px-3 py-1 rounded-md text-xs font-medium ${
-                          editorTab === 'write'
-                            ? isDark
-                              ? 'bg-cyan-500/20 text-cyan-300'
-                              : 'bg-white text-cyan-700 shadow-xs'
-                            : isDark
-                            ? 'text-gray-400'
-                            : 'text-slate-600'
-                        }`}
-                      >
-                        Escribir
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setEditorTab('preview')}
-                        className={`px-3 py-1 rounded-md text-xs font-medium ${
-                          editorTab === 'preview'
-                            ? isDark
-                              ? 'bg-cyan-500/20 text-cyan-300'
-                              : 'bg-white text-cyan-700 shadow-xs'
-                            : isDark
-                            ? 'text-gray-400'
-                            : 'text-slate-600'
-                        }`}
-                      >
-                        Vista Previa
-                      </button>
-                    </div>
-                  </div>
-
-                  {editorTab === 'write' ? (
-                    <textarea
-                      rows={11}
-                      value={form.content}
-                      onChange={(e) => handleContentChange(e.target.value)}
-                      placeholder={'## Introducción\nEscribí tu artículo en Markdown usando **negritas**, *cursivas*, listas (- item) y subtítulos (## / ###).'}
-                      className={`${inputClasses} font-mono text-xs leading-relaxed`}
-                    />
-                  ) : (
-                    <div className={`min-h-[220px] max-h-[320px] overflow-y-auto p-4 rounded-xl border ${
-                      isDark ? 'bg-gray-950/70 border-gray-800' : 'bg-slate-50 border-slate-200'
-                    }`}>
-                      <MarkdownPreview content={form.content} title={form.title} isDark={isDark} />
-                    </div>
-                  )}
-                  {fieldErrors.content && <p className="text-xs text-red-500 mt-1">{fieldErrors.content}</p>}
-                </div>
-              </div>
-
-              {/* Publish toggle */}
-              <div className={`p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                isDark ? 'bg-gray-950/50 border-gray-800' : 'bg-slate-50 border-slate-200'
-              }`}>
-                <div>
-                  <p className="text-xs font-semibold">Estado de publicación</p>
-                  <p className={`text-[11px] ${isDark ? 'text-gray-400' : 'text-slate-500'}`}>
-                    {form.is_published
-                      ? 'Visible inmediatamente para visitantes en /blog.'
-                      : 'Guardado como borrador privado solo visible en este panel.'}
-                  </p>
-                </div>
-                <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold select-none">
-                  <input
-                    type="checkbox"
-                    checked={form.is_published}
-                    onChange={(e) => setForm((prev) => ({ ...prev, is_published: e.target.checked }))}
-                    className="w-4 h-4 accent-emerald-500 rounded"
-                  />
-                  <span>{form.is_published ? 'Publicar ahora' : 'Guardar como borrador'}</span>
-                </label>
-              </div>
-
-              {/* Footer Buttons */}
-              <div className={`pt-3 border-t flex flex-wrap items-center justify-end gap-2 ${
-                isDark ? 'border-gray-800' : 'border-slate-200'
-              }`}>
-                <button
-                  type="button"
-                  onClick={closeModal}
-                  disabled={saving}
-                  className={`px-4 py-2 rounded-xl text-xs font-medium border transition-colors ${
-                    isDark
-                      ? 'border-gray-700 text-gray-300 hover:bg-gray-800'
-                      : 'border-slate-300 text-slate-700 hover:bg-slate-100'
-                  }`}
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="px-5 py-2 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 disabled:opacity-60 rounded-xl text-xs font-semibold text-white inline-flex items-center gap-1.5 shadow-md shadow-cyan-500/20"
-                >
-                  {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-                  <span>
-                    {editingArticle
-                      ? 'Guardar Cambios'
-                      : form.is_published
-                      ? 'Crear y Publicar'
-                      : 'Guardar Borrador'}
-                  </span>
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      <BlogArticleModal
+        open={modalOpen}
+        isDark={isDark}
+        inputClasses={inputClasses}
+        editingArticle={editingArticle}
+        form={form}
+        setForm={setForm}
+        fieldErrors={fieldErrors}
+        setFieldErrors={setFieldErrors}
+        availableCategories={availableCategories}
+        editorTab={editorTab}
+        setEditorTab={setEditorTab}
+        setSlugTouched={setSlugTouched}
+        saving={saving}
+        onTitleChange={handleTitleChange}
+        onContentChange={handleContentChange}
+        onSubmit={handleSave}
+        onClose={closeModal}
+      />
     </div>
   )
 }
