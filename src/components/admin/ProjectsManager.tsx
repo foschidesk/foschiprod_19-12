@@ -53,6 +53,7 @@ import { generateContent } from '../../services/aiService'
 import ProjectFilesManager from './ProjectFilesManager'
 import ProjectTimeTracker from './ProjectTimeTracker'
 import ProjectFeedbackSection from '../portal/ProjectFeedbackSection'
+import { APP_EVENTS } from '../../utils/appEvents'
 
 const CATEGORIES: ProjectCategory[] = [
   'Desarrollo Web',
@@ -239,6 +240,12 @@ export default function ProjectsManager({ onTotalCountChange }: ProjectsManagerP
 
   useEffect(() => {
     fetchProjects()
+    const handleProjectCreated = () => fetchProjects(true)
+    window.addEventListener(APP_EVENTS.PROJECT_CREATED, handleProjectCreated)
+    return () => {
+      window.removeEventListener(APP_EVENTS.PROJECT_CREATED, handleProjectCreated)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // Open Form for Create

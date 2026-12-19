@@ -8,6 +8,7 @@
     "typecheck:api": "tsc --noEmit --strictNullChecks --module NodeNext --moduleResolution NodeNext --target ES2022 --skipLibCheck --esModuleInterop api/*.ts",
     "typecheck": "tsc --noEmit && npm run typecheck:api",
     "lint": "tsc --noEmit && npm run typecheck:api",
+    "test": "bun test src/utils/*.test.ts tests/*.test.ts",
     "verify:release": "node scripts/verify-release.mjs"
   },
   "dependencies": {

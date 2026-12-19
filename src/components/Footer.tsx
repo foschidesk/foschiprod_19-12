@@ -1,4 +1,4 @@
-import { Lock, Mail, MessageCircle } from 'lucide-react'
+import { Lock, Mail, MessageCircle, Rss } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useTheme } from '../context/ThemeContext'
 import { useLanguage, type Language } from '../context/LanguageContext'
@@ -265,6 +265,17 @@ export default function Footer() {
 
           <div className="flex flex-wrap items-center justify-center gap-4">
             <span>{isEn ? '100% Remote · Americas & Europe' : SITE_CONTACT.coverage}</span>
+            <span aria-hidden="true">·</span>
+            <a
+              href="/rss.xml"
+              className={`inline-flex items-center gap-1 transition-colors rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${
+                isDark ? 'text-gray-400 hover:text-orange-400' : 'text-slate-500 hover:text-orange-600'
+              }`}
+              title={isEn ? 'Subscribe via RSS' : 'Suscribirse vía RSS'}
+            >
+              <Rss className="w-3 h-3 text-orange-500" />
+              <span>RSS</span>
+            </a>
             <span aria-hidden="true">·</span>
             <button
               type="button"

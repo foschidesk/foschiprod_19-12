@@ -14,7 +14,7 @@
    - Nunca exponer claves de servidor (`SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `TURNSTILE_SECRET_KEY`, `UPSTASH_REDIS_REST_TOKEN`) en código cliente ni con prefijo `VITE_`.
 2. **Dominio, SEO y CORS unificados:**
    - No hardcodear dominios distintos en `index.html`, `robots.txt`, `sitemap.xml` o `useDocumentSeo.ts`.
-   - `vite.config.js` resuelve el dominio en build desde `VITE_SITE_URL`, `SITE_URL`, `VERCEL_PROJECT_PRODUCTION_URL` o `VERCEL_URL`, y genera `dist/robots.txt` y `dist/sitemap.xml`.
+   - `vite.config.js` resuelve el dominio en build desde `VITE_SITE_URL`, `SITE_URL`, `VERCEL_PROJECT_PRODUCTION_URL` o `VERCEL_URL`, y genera `dist/robots.txt`, `dist/sitemap.xml` y `dist/rss.xml` (fallback). En producción (Vercel), `/sitemap.xml` y `/rss.xml` se enrutan a `api/sitemap.ts` y `api/rss.ts`.
    - `api/_shared.ts` usa esas mismas variables para validar CORS y hostnames de Turnstile.
 3. **Blog editorial:**
    - Helpers puros en `src/utils/blogEditorial.ts` con tests unitarios en `src/utils/blogEditorial.test.ts`.
@@ -25,6 +25,6 @@
    - Ejecutar `npm run verify:release` después de `npm run build` para verificar migraciones y ausencia de secretos en `dist/assets/`.
 5. **Validación:**
    - Frontend + API typecheck: `npm run lint`
+   - Tests unitarios: `npm test` (`bun test src/utils/*.test.ts tests/*.test.ts`)
    - Build: `npm run build`
    - Auditoría de dependencias (repo usa `bun.lock`): `bun audit`
-   - Tests unitarios: `npx --yes tsx --test src/utils/blogEditorial.test.ts`

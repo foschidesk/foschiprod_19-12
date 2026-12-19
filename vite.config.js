@@ -70,6 +70,22 @@ function createSitemapXml(siteUrl) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
 
+function createRssXml(siteUrl) {
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+    "  <channel>",
+    "    <title>FoschiDesk_ — Blog de Tecnología, IA y Automatización</title>",
+    `    <link>${siteUrl}/blog</link>`,
+    "    <description>Artículos prácticos sobre inteligencia artificial, automatización, desarrollo web y crecimiento digital.</description>",
+    "    <language>es</language>",
+    `    <atom:link href="${siteUrl}/rss.xml" rel="self" type="application/rss+xml" />`,
+    "  </channel>",
+    "</rss>",
+    "",
+  ].join("\n");
+}
+
 function siteSeoPlugin(siteUrl, contactEmail) {
   return {
     name: "foschidesk-site-seo",
@@ -88,6 +104,11 @@ function siteSeoPlugin(siteUrl, contactEmail) {
         type: "asset",
         fileName: "sitemap.xml",
         source: createSitemapXml(siteUrl),
+      });
+      this.emitFile({
+        type: "asset",
+        fileName: "rss.xml",
+        source: createRssXml(siteUrl),
       });
     },
   };
@@ -118,7 +139,7 @@ export default defineConfig(({ mode }) => {
       workbox: {
         globPatterns: ["**/*.{js,css,html,ico,png,svg,jpg,webp,woff,woff2,json}"],
         navigateFallback: "/index.html",
-        navigateFallbackDenylist: [/^\/api\//],
+        navigateFallbackDenylist: [/^\/api\//, /^\/(sitemap|rss)\.xml$/],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,

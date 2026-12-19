@@ -27,8 +27,10 @@ import {
   Save,
   ChevronLeft,
   ChevronRight,
+  FolderGit2,
 } from 'lucide-react'
 import { contactService, ContactMessage, LeadsCounts } from '../../services/backend'
+import projectService from '../../services/projectService'
 import { useTheme } from '../../context/ThemeContext'
 import { useToast } from '../../context/ToastContext'
 import { useAccessibleModal } from '../../hooks/useAccessibleModal'
@@ -38,6 +40,7 @@ import { downloadCsv } from '../../utils/csvExport'
 
 interface LeadsManagerProps {
   onTotalCountChange?: (count: number, newCount: number) => void
+  onOpenProjects?: () => void
 }
 
 type StatusType = 'new' | 'contacted' | 'in_progress' | 'converted' | 'archived'
@@ -90,7 +93,7 @@ const SERVICE_LABELS: Record<string, string> = {
   otro: 'Otro requerimiento',
 }
 
-export default function LeadsManager({ onTotalCountChange }: LeadsManagerProps) {
+export default function LeadsManager({ onTotalCountChange, onOpenProjects }: LeadsManagerProps) {
   const { theme } = useTheme()
   const isDark = theme === 'dark'
 
@@ -139,6 +142,14 @@ export default function LeadsManager({ onTotalCountChange }: LeadsManagerProps) 
   const [detailNotes, setDetailNotes] = useState('')
   const [savingNotes, setSavingNotes] = useState(false)
   const [notesSuccess, setNotesSuccess] = useState(false)
+
+  // 1-click lead-to-project conversion
+  const [convertingLeadId, setConvertingLeadId] = useState<string | null>(null)
+  const [convertedProjectNotice, setConvertedProjectNotice] = useState<{
+    leadName: string
+    projectTitle: string
+    alreadyExisted?: boolean
+  } | null>(null)
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -261,6 +272,42 @@ export default function LeadsManager({ onTotalCountChange }: LeadsManagerProps) 
       toast.error(msg)
     } else {
       toast.success(newVal ? 'Lead marcado como respondido.' : 'Lead marcado como pendiente.')
+    }
+  }
+
+  const handleConvertToProject = async (lead: ContactMessage) => {
+    if (convertingLeadId) return
+    setActionError(null)
+    setConvertingLeadId(lead.id)
+    try {
+      const res = await projectService.convertLeadToProject(lead)
+      if (res.error || !res.data) {
+        const msg = res.error || 'No se pudo convertir el lead en proyecto.'
+        setActionError(msg)
+        toast.error(msg)
+        return
+      }
+
+      setLeads((prev) =>
+        prev.map((l) => (l.id === lead.id ? { ...l, status: 'converted', responded: true } : l))
+      )
+      setViewLead((prev) =>
+        prev && prev.id === lead.id ? { ...prev, status: 'converted', responded: true } : prev
+      )
+      setConvertedProjectNotice({
+        leadName: lead.name,
+        projectTitle: res.data.title,
+        alreadyExisted: res.alreadyExisted,
+      })
+
+      if (res.alreadyExisted) {
+        toast.info(`Este lead ya estaba vinculado al proyecto "${res.data.title}".`)
+      } else {
+        toast.success(`Proyecto "${res.data.title}" creado desde ${lead.name}.`)
+      }
+      fetchLeads(true)
+    } finally {
+      setConvertingLeadId(null)
     }
   }
 
@@ -567,6 +614,48 @@ export default function LeadsManager({ onTotalCountChange }: LeadsManagerProps) 
         </div>
       )}
 
+      {convertedProjectNotice && (
+        <div
+          className={`p-3.5 rounded-2xl border text-xs flex flex-wrap items-center justify-between gap-3 ${
+            isDark
+              ? 'bg-indigo-950/30 border-indigo-500/30 text-indigo-200'
+              : 'bg-indigo-50 border-indigo-200 text-indigo-900'
+          }`}
+        >
+          <div className="flex items-center gap-2">
+            <FolderGit2 className="w-4 h-4 text-indigo-500 shrink-0" />
+            <span>
+              {convertedProjectNotice.alreadyExisted
+                ? `El lead "${convertedProjectNotice.leadName}" ya tenía un proyecto vinculado: `
+                : `Proyecto creado desde "${convertedProjectNotice.leadName}": `}
+              <strong>{convertedProjectNotice.projectTitle}</strong>
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            {onOpenProjects && (
+              <button
+                type="button"
+                onClick={() => {
+                  setConvertedProjectNotice(null)
+                  onOpenProjects()
+                }}
+                className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition-colors"
+              >
+                Abrir Proyectos
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setConvertedProjectNotice(null)}
+              className="px-2 py-1 rounded hover:bg-indigo-500/20 font-semibold"
+              aria-label="Cerrar aviso"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Filter and Search Bar */}
       <div className={`p-4 rounded-2xl border flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 ${
         isDark ? 'bg-gray-900/60 border-gray-800' : 'bg-white border-slate-200 shadow-xs'
@@ -864,6 +953,35 @@ export default function LeadsManager({ onTotalCountChange }: LeadsManagerProps) 
                       <td className="py-3.5 px-4 text-right whitespace-nowrap">
                         <div className="flex items-center justify-end gap-1.5">
                           <button
+                            onClick={() =>
+                              lead.status === 'converted' && onOpenProjects
+                                ? onOpenProjects()
+                                : handleConvertToProject(lead)
+                            }
+                            disabled={convertingLeadId === lead.id}
+                            className={`p-1.5 rounded-lg transition-colors disabled:opacity-50 ${
+                              lead.status === 'converted'
+                                ? isDark
+                                  ? 'text-purple-400 hover:bg-purple-950/40'
+                                  : 'text-purple-600 hover:bg-purple-50'
+                                : isDark
+                                  ? 'text-gray-400 hover:text-indigo-400 hover:bg-indigo-950/40'
+                                  : 'text-slate-500 hover:text-indigo-600 hover:bg-indigo-50'
+                            }`}
+                            title={
+                              lead.status === 'converted'
+                                ? 'Ya convertido — Abrir Proyectos'
+                                : 'Convertir en proyecto (1 clic)'
+                            }
+                          >
+                            {convertingLeadId === lead.id ? (
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                            ) : (
+                              <FolderGit2 className="w-4 h-4" />
+                            )}
+                          </button>
+
+                          <button
                             onClick={() => setViewLead(lead)}
                             className={`p-1.5 rounded-lg transition-colors ${
                               isDark
@@ -1062,6 +1180,26 @@ export default function LeadsManager({ onTotalCountChange }: LeadsManagerProps) 
                     <span>Llamar</span>
                   </a>
                 )}
+
+                <button
+                  type="button"
+                  disabled={convertingLeadId === viewLead.id}
+                  onClick={() =>
+                    viewLead.status === 'converted' && onOpenProjects
+                      ? (setViewLead(null), onOpenProjects())
+                      : handleConvertToProject(viewLead)
+                  }
+                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold flex items-center gap-2 transition-all shadow-sm disabled:opacity-60"
+                >
+                  {convertingLeadId === viewLead.id ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <FolderGit2 className="w-4 h-4" />
+                  )}
+                  <span>
+                    {viewLead.status === 'converted' ? 'Ver en Proyectos' : 'Convertir a Proyecto'}
+                  </span>
+                </button>
               </div>
 
               {/* Status and Meta Pills */}

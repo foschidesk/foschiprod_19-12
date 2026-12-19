@@ -2,6 +2,8 @@ import db from './supabaseClient'
 import supabase, { SUPABASE_URL } from './supabase'
 import { getSessionAccessTokenAsync } from './adminRole'
 import { sanitizeHttpUrl } from '../utils/safeUrl'
+import { buildLeadProjectDraft, type LeadForProjectConversion } from '../utils/leadToProject'
+import { APP_EVENTS, dispatchAppEvent } from '../utils/appEvents'
 
 export type ProjectStatus = 'planificacion' | 'en_progreso' | 'revision' | 'completado' | 'pausado'
 export type ProjectPriority = 'baja' | 'media' | 'alta' | 'critica'
@@ -36,6 +38,7 @@ export interface Project {
   repository_url?: string | null
   live_url?: string | null
   notes?: string | null
+  source_lead_id?: string | null
   total_hours?: number
   created_at: string
   updated_at: string
@@ -61,6 +64,7 @@ export type CreateProjectInput = {
   repository_url?: string
   live_url?: string
   notes?: string
+  source_lead_id?: string
 }
 
 // ============================================================================
@@ -390,6 +394,7 @@ export const projectService = {
         repository_url: safeRepoUrl,
         live_url: safeLiveUrl,
         notes: input.notes?.trim() || null,
+        ...(input.source_lead_id ? { source_lead_id: input.source_lead_id } : {}),
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
       }
@@ -401,10 +406,87 @@ export const projectService = {
       }
 
       const created = Array.isArray(data) ? data[0] : data
+      dispatchAppEvent(APP_EVENTS.PROJECT_CREATED, created)
       return { data: created as Project }
     } catch (err: any) {
       console.error('[projectService] Error al crear proyecto:', err)
       return { data: null, error: err?.message || 'Error de conexión al crear el proyecto.' }
+    }
+  },
+
+  /**
+   * Convierte un lead en un proyecto en un clic usando el RPC atómico
+   * `convert_lead_to_project` (migración 020) con fallback compatible si aún no se aplicó.
+   */
+  async convertLeadToProject(
+    lead: LeadForProjectConversion,
+    overrides?: { title?: string; category?: string; priority?: ProjectPriority }
+  ): Promise<{
+    data: Project | null
+    alreadyExisted?: boolean
+    usedFallback?: boolean
+    error?: string
+  }> {
+    const draft = buildLeadProjectDraft(lead, overrides)
+
+    try {
+      const { data, error } = await db.rpc('convert_lead_to_project', {
+        p_lead_id: lead.id,
+        p_title: draft.title,
+        p_category: draft.category,
+        p_priority: draft.priority,
+      })
+
+      if (!error && data && typeof data === 'object') {
+        const res = data as { project?: Project; already_existed?: boolean; error?: string }
+        if (res.error) {
+          return { data: null, error: res.error }
+        }
+        if (res.project?.id) {
+          dispatchAppEvent(APP_EVENTS.PROJECT_CREATED, res.project)
+          dispatchAppEvent(APP_EVENTS.LEAD_UPDATED, { id: lead.id, status: 'converted' })
+          return { data: res.project, alreadyExisted: Boolean(res.already_existed) }
+        }
+      }
+
+      const errMsg = (error?.message || '').toLowerCase()
+      const missingRpc =
+        error?.code === 'PGRST202' ||
+        error?.code === '42883' ||
+        errMsg.includes('does not exist') ||
+        errMsg.includes('could not find the function')
+
+      if (error && !missingRpc) {
+        return { data: null, error: error.message || 'No se pudo convertir el lead en proyecto.' }
+      }
+
+      // Fallback compatible si la migración 020 aún no fue aplicada en Supabase
+      const createdRes = await this.createProject({
+        title: draft.title,
+        slug: draft.slug,
+        client_name: draft.client_name,
+        client_email: draft.client_email || undefined,
+        category: draft.category,
+        status: draft.status,
+        priority: draft.priority,
+        description: draft.description || undefined,
+        notes: draft.notes || undefined,
+      })
+
+      if (createdRes.error || !createdRes.data) {
+        return { data: null, error: createdRes.error || 'No se pudo crear el proyecto desde el lead.' }
+      }
+
+      await db
+        .from('contact_messages')
+        .update({ status: 'converted', responded: true, updated_at: new Date().toISOString() })
+        .eq('id', lead.id)
+
+      dispatchAppEvent(APP_EVENTS.LEAD_UPDATED, { id: lead.id, status: 'converted' })
+      return { data: createdRes.data, alreadyExisted: false, usedFallback: true }
+    } catch (err: any) {
+      console.error('[projectService] Error al convertir lead a proyecto:', err)
+      return { data: null, error: err?.message || 'Error de conexión al convertir el lead.' }
     }
   },
 

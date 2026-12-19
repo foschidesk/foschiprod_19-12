@@ -2,7 +2,7 @@
 
 Este proyecto utiliza **Supabase** (PostgreSQL, Auth con MFA, Storage privado y RLS) junto con **Vercel Serverless Functions** en `/api/*`.
 
-## Tablas principales (`supabase/migrations/001` – `019`)
+## Tablas principales (`supabase/migrations/001` – `020`)
 
 - `blog_articles` — Artículos del blog (incluye borradores `is_published = false` visibles solo para admins).
 - `generated_articles` — Historial de artículos generados con IA.
@@ -16,7 +16,7 @@ Este proyecto utiliza **Supabase** (PostgreSQL, Auth con MFA, Storage privado y 
 
 ## Migraciones SQL
 
-Ubicadas en `supabase/migrations/` con formato `NNN_nombre.sql` (`001_initial_schema.sql` hasta `019_site_appearance_settings.sql`).
+Ubicadas en `supabase/migrations/` con formato `NNN_nombre.sql` (`001_initial_schema.sql` hasta `020_lead_to_project_conversion.sql`).
 
 Aplicar en orden desde Supabase SQL Editor o con Supabase CLI:
 
@@ -31,12 +31,16 @@ Aspectos clave de seguridad ya incluidos en migraciones:
 - `014_performance_analytics_leads_rpc.sql`: RPCs `get_leads_paginated`, `get_analytics_summary` y `get_admin_dashboard_overview`.
 - `017_security_audit_hardening.sql`: exige `aal2` en `verify_admin()` si el usuario tiene MFA verificado y restringe tipos MIME permitidos en `project-files`.
 - `018_security_audit_deep_hardening.sql`: tokens CSPRNG y validaciones reforzadas.
+- `020_lead_to_project_conversion.sql`: columna `projects.source_lead_id` (única cuando no es nula) y RPC atómico admin-only `convert_lead_to_project(...)`.
 
 ## Funciones Serverless (`/api/*`)
 
 - `POST /api/ai-proxy` — Proxy server-side hacia Gemini y Groq (lee `GEMINI_API_KEY` / `GROQ_API_KEY` del entorno del servidor).
 - `POST /api/public-submit` — Envío seguro de formularios de contacto y newsletter con Turnstile y rate limit distribuido.
 - `POST /api/portal-files` — Generación de URLs firmadas temporales para el bucket privado `project-files`.
+- `GET /api/sitemap` (rewrite `/sitemap.xml`) — Sitemap XML dinámico con rutas estáticas + artículos publicados (`is_published = true`).
+- `GET /api/rss` (rewrite `/rss.xml`) — Feed RSS 2.0 dinámico con artículos publicados del blog y escape XML estricto.
+- `api/_feeds.ts` — Builders puros (`escapeXml`, `buildSitemapXml`, `buildRssXml`) cubiertos por tests unitarios en `tests/feeds.test.ts`.
 - `api/_shared.ts` — CORS dinámico (`SITE_URL`, `VITE_SITE_URL`, `VERCEL_PROJECT_PRODUCTION_URL`, `VERCEL_URL`, `ALLOWED_ORIGINS`), validación de Turnstile (`TURNSTILE_SECRET_KEY`, `TURNSTILE_HOSTNAMES`), rate limiting (Upstash Redis o memoria) y `verifyAdminToken`.
 - `api/_schemas.ts` — Validación de payloads con Zod.
 

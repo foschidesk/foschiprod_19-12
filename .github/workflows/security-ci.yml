@@ -35,6 +35,9 @@ jobs:
       - name: Serverless API TypeScript check (NodeNext)
         run: npm run typecheck:api
 
+      - name: Unit tests
+        run: bun test src/utils/*.test.ts tests/*.test.ts
+
       - name: Production Vite build
         run: npm run build
 

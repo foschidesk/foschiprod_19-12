@@ -22,7 +22,7 @@
       ]
     },
     {
-      "source": "/(robots\\.txt|sitemap\\.xml)",
+      "source": "/(robots\\.txt|sitemap\\.xml|rss\\.xml)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -60,5 +60,9 @@
       ]
     }
   ],
-  "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }]
+  "rewrites": [
+    { "source": "/sitemap.xml", "destination": "/api/sitemap" },
+    { "source": "/rss.xml", "destination": "/api/rss" },
+    { "source": "/((?!api/|sitemap\\.xml|rss\\.xml).*)", "destination": "/index.html" }
+  ]
 }

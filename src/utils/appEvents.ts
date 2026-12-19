@@ -7,6 +7,7 @@ export const APP_EVENTS = {
   LEAD_CREATED: 'foschidesk:lead-created',
   LEAD_UPDATED: 'foschidesk:lead-updated',
   LEAD_DELETED: 'foschidesk:lead-deleted',
+  PROJECT_CREATED: 'foschidesk:project-created',
   SELECT_CONTACT_SERVICE: 'foschidesk:select-contact-service',
   NAVIGATE_CONTACT: 'foschidesk:navigate-contact',
   TOGGLE_MOBILE_NAV: 'foschidesk:toggle-mobile-nav',
