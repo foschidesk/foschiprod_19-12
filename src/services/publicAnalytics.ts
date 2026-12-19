@@ -1,6 +1,8 @@
 // Cliente ligero sin SDK pesado para analítica pública, demo IA pública y probe DB.
 // Evita cargar @supabase/supabase-js en el arranque inicial de la landing.
 
+import { generateSafeId } from '../utils/safeRandomId'
+
 const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {}
 const BASE_URL = (env.VITE_SUPABASE_URL || '').replace(/\/$/, '')
 const ANON_KEY = env.VITE_SUPABASE_ANON_KEY || ''
@@ -11,16 +13,13 @@ export function getPublicSessionId(): string {
   try {
     let sessionId = sessionStorage.getItem(SESSION_KEY) || sessionStorage.getItem(LEGACY_KEY)
     if (!sessionId) {
-      sessionId =
-        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-          ? crypto.randomUUID()
-          : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
+      sessionId = generateSafeId('s')
     }
     sessionStorage.setItem(SESSION_KEY, sessionId)
     sessionStorage.removeItem(LEGACY_KEY)
     return sessionId
   } catch {
-    return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+    return generateSafeId('s')
   }
 }
 

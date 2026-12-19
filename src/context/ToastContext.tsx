@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { AlertCircle, CheckCircle2, Info, AlertTriangle, X } from 'lucide-react'
 import { useTheme } from './ThemeContext'
+import { generateSafeId } from '../utils/safeRandomId'
 
 export type ToastType = 'success' | 'error' | 'warning' | 'info'
 
@@ -56,10 +57,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
   const showToast = useCallback(
     (input: ToastInput): string => {
-      const id =
-        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-          ? crypto.randomUUID()
-          : `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+      const id = generateSafeId('toast')
       const type: ToastType = input.type || 'info'
       const durationMs = input.durationMs ?? (type === 'error' ? 6500 : 4200)
 

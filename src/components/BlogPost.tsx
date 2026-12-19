@@ -170,7 +170,7 @@ export default function BlogPost({ post, onBack, onBookmarkChange }: BlogPostPro
         return (
           <h2
             key={index}
-            className={`text-2xl sm:text-3xl font-bold tracking-tight mt-8 mb-4 [text-wrap:balance] ${
+            className={`text-2xl sm:text-3xl font-bold tracking-tight mt-8 mb-4 [text-wrap:balance] break-words ${
               isDark ? 'text-white' : 'text-slate-900'
             }`}
           >
@@ -182,7 +182,7 @@ export default function BlogPost({ post, onBack, onBookmarkChange }: BlogPostPro
         return (
           <h2
             key={index}
-            className={`text-xl sm:text-2xl font-bold tracking-tight mt-9 mb-3 [text-wrap:balance] ${
+            className={`text-xl sm:text-2xl font-bold tracking-tight mt-9 mb-3 [text-wrap:balance] break-words ${
               isDark ? 'text-white' : 'text-slate-900'
             }`}
           >
@@ -194,7 +194,7 @@ export default function BlogPost({ post, onBack, onBookmarkChange }: BlogPostPro
         return (
           <h3
             key={index}
-            className={`text-lg font-bold mt-6 mb-2 ${isDark ? 'text-primary-400' : 'text-primary-700'}`}
+            className={`text-lg font-bold mt-6 mb-2 break-words ${isDark ? 'text-primary-400' : 'text-primary-700'}`}
           >
             {line.slice(4)}
           </h3>
@@ -204,7 +204,7 @@ export default function BlogPost({ post, onBack, onBookmarkChange }: BlogPostPro
         return (
           <li
             key={index}
-            className={`ml-5 pl-1 mb-2 list-disc leading-relaxed ${
+            className={`ml-5 pl-1 mb-2 list-disc leading-relaxed break-words ${
               isDark ? 'text-gray-300' : 'text-slate-700'
             }`}
           >
@@ -216,7 +216,7 @@ export default function BlogPost({ post, onBack, onBookmarkChange }: BlogPostPro
         return (
           <p
             key={index}
-            className={`leading-relaxed mb-2.5 pl-1 ${isDark ? 'text-gray-300' : 'text-slate-700'}`}
+            className={`leading-relaxed mb-2.5 pl-1 break-words ${isDark ? 'text-gray-300' : 'text-slate-700'}`}
           >
             {renderInlineFormatting(line)}
           </p>
@@ -224,7 +224,7 @@ export default function BlogPost({ post, onBack, onBookmarkChange }: BlogPostPro
       }
       if (line.startsWith('**') && line.endsWith('**')) {
         return (
-          <p key={index} className={`font-semibold mt-5 mb-2 ${isDark ? 'text-white' : 'text-slate-900'}`}>
+          <p key={index} className={`font-semibold mt-5 mb-2 break-words ${isDark ? 'text-white' : 'text-slate-900'}`}>
             {line.slice(2, -2)}
           </p>
         )
@@ -233,7 +233,7 @@ export default function BlogPost({ post, onBack, onBookmarkChange }: BlogPostPro
         return <div key={index} className="h-2" aria-hidden="true" />
       }
       return (
-        <p key={index} className={`text-base leading-[1.75] mb-4 ${isDark ? 'text-gray-300' : 'text-slate-700'}`}>
+        <p key={index} className={`text-base leading-[1.75] mb-4 break-words ${isDark ? 'text-gray-300' : 'text-slate-700'}`}>
           {renderInlineFormatting(line)}
         </p>
       )

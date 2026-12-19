@@ -36,7 +36,7 @@ export default function ProjectDeleteModal({
         aria-modal="true"
         aria-label="¿Eliminar Proyecto?"
         tabIndex={-1}
-        className={`max-w-md w-full p-6 sm:p-8 rounded-3xl border shadow-2xl transition-all outline-none ${
+        className={`max-w-md w-full p-5 sm:p-8 rounded-3xl border shadow-2xl max-h-[92dvh] overflow-y-auto transition-all outline-none ${
           isDark
             ? 'bg-gray-900 border-gray-800 text-white'
             : 'bg-white border-slate-200 text-slate-900'
@@ -51,7 +51,7 @@ export default function ProjectDeleteModal({
         </h3>
 
         <p
-          className={`text-xs sm:text-sm text-center leading-relaxed mb-6 ${
+          className={`text-xs sm:text-sm text-center leading-relaxed mb-6 break-words ${
             isDark ? 'text-gray-400' : 'text-slate-600'
           }`}
         >
@@ -62,11 +62,11 @@ export default function ProjectDeleteModal({
           de la base de datos PostgreSQL. Esta acción no se puede deshacer.
         </p>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3">
           <button
             type="button"
             onClick={onClose}
-            className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold border transition-all ${
+            className={`sm:flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold border transition-all ${
               isDark
                 ? 'border-gray-700 text-gray-300 hover:bg-gray-800'
                 : 'border-slate-300 text-slate-700 hover:bg-slate-100'
@@ -79,12 +79,12 @@ export default function ProjectDeleteModal({
             type="button"
             onClick={onConfirm}
             disabled={isSubmitting}
-            className="flex-1 py-2.5 px-4 bg-red-600 hover:bg-red-500 text-white rounded-xl text-xs font-semibold shadow-md shadow-red-600/20 transition-all flex items-center justify-center gap-1.5"
+            className="sm:flex-1 py-2.5 px-4 bg-red-600 hover:bg-red-500 text-white rounded-xl text-xs font-semibold shadow-md shadow-red-600/20 transition-all flex items-center justify-center gap-1.5"
           >
             {isSubmitting ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="w-4 h-4 animate-spin shrink-0" />
             ) : (
-              <Trash2 className="w-4 h-4" />
+              <Trash2 className="w-4 h-4 shrink-0" />
             )}
             <span>Eliminar Definitivamente</span>
           </button>

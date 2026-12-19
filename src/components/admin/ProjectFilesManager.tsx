@@ -625,30 +625,41 @@ export default function ProjectFilesManager({
       {/* MODAL: SUBIR ARCHIVO                                       */}
       {/* ========================================================== */}
       {isUploadOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in">
-          <div className={`max-w-lg w-full rounded-3xl border shadow-2xl p-6 sm:p-7 ${
-            isDark ? 'bg-gray-900 border-gray-800 text-white' : 'bg-white border-slate-200 text-slate-900'
-          }`}>
-            <div className="flex items-center justify-between pb-4 border-b border-gray-200 dark:border-gray-800 mb-5">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/70 backdrop-blur-sm animate-fade-in"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsUploadOpen(false)
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Subir archivo al proyecto"
+            className={`max-w-lg w-full rounded-3xl border shadow-2xl max-h-[92dvh] flex flex-col overflow-hidden ${
+              isDark ? 'bg-gray-900 border-gray-800 text-white' : 'bg-white border-slate-200 text-slate-900'
+            }`}
+          >
+            <div className="shrink-0 flex items-center justify-between gap-3 p-4 sm:p-6 pb-4 border-b border-gray-200 dark:border-gray-800">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center shrink-0">
                   <Upload className="w-5 h-5" />
                 </div>
-                <div>
-                  <h3 className="text-base font-bold">Subir a Supabase Storage</h3>
-                  <p className="text-xs text-gray-400">Proyecto: {projectTitle}</p>
+                <div className="min-w-0">
+                  <h3 className="text-base font-bold truncate">Subir a Supabase Storage</h3>
+                  <p className="text-xs text-gray-400 truncate">Proyecto: {projectTitle}</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setIsUploadOpen(false)}
-                className="p-1.5 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800"
+                aria-label="Cerrar modal"
+                className="p-1.5 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSubmitUpload} className="space-y-4">
+            <form onSubmit={handleSubmitUpload} className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
               {/* File Input */}
               <div>
                 <label className="block text-xs font-semibold mb-1 text-gray-300">
@@ -742,7 +753,7 @@ export default function ProjectFilesManager({
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-200 dark:border-gray-800">
+              <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3 pt-4 border-t border-gray-200 dark:border-gray-800">
                 <button
                   type="button"
                   onClick={() => setIsUploadOpen(false)}

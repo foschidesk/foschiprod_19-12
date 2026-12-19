@@ -171,14 +171,14 @@ export default function Navbar({ onBeforeNavigate }: NavbarProps) {
 
   return (
     <>
-      <header className="fixed top-0 inset-x-0 z-50 md:px-4 pointer-events-none">
+      <header className="fixed top-0 inset-x-0 z-50 lg:px-4 pointer-events-none">
         <div
           className={`pointer-events-auto relative mx-auto transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
             isDocked
               ? scrolled
                 ? isDark
-                  ? 'md:mt-3 max-w-7xl md:rounded-2xl bg-gray-950/90 backdrop-blur-xl border-b md:border border-gray-800/90 text-white shadow-xl shadow-black/25'
-                  : 'md:mt-3 max-w-7xl md:rounded-2xl bg-white/92 backdrop-blur-xl border-b md:border border-slate-200/90 text-slate-900 shadow-lg shadow-slate-900/8'
+                  ? 'lg:mt-3 max-w-7xl lg:rounded-2xl bg-gray-950/90 backdrop-blur-xl border-b lg:border border-gray-800/90 text-white shadow-xl shadow-black/25'
+                  : 'lg:mt-3 max-w-7xl lg:rounded-2xl bg-white/92 backdrop-blur-xl border-b lg:border border-slate-200/90 text-slate-900 shadow-lg shadow-slate-900/8'
                 : isDark
                   ? 'max-w-full bg-gray-950/88 backdrop-blur-xl border-b border-gray-800/80 text-white'
                   : 'max-w-full bg-white/90 backdrop-blur-xl border-b border-slate-200/80 text-slate-900'
@@ -188,7 +188,7 @@ export default function Navbar({ onBeforeNavigate }: NavbarProps) {
           {/* Barra sutil de progreso de lectura integrada al borde */}
           <div
             aria-hidden="true"
-            className="absolute inset-x-0 bottom-0 h-[2px] overflow-hidden md:rounded-b-2xl pointer-events-none"
+            className="absolute inset-x-0 bottom-0 h-[2px] overflow-hidden lg:rounded-b-2xl pointer-events-none"
           >
             <div
               className="h-full bg-primary-gradient origin-left transition-transform duration-100"
@@ -203,7 +203,7 @@ export default function Navbar({ onBeforeNavigate }: NavbarProps) {
                 : 'max-w-7xl px-4 sm:px-6 lg:px-8'
             }`}
           >
-            <div className="flex items-center justify-between gap-4 lg:gap-8 h-14 md:h-[68px]">
+            <div className="flex items-center justify-between gap-3 lg:gap-4 xl:gap-8 h-14 lg:h-[68px]">
               {/* Zona 1: Brand wordmark */}
               <button
                 type="button"
@@ -217,7 +217,7 @@ export default function Navbar({ onBeforeNavigate }: NavbarProps) {
               {/* Zona 2: Enlaces limpios con indicador animado */}
               <nav
                 aria-label={isEn ? 'Main navigation' : 'Navegación principal'}
-                className="hidden md:flex items-center gap-1 lg:gap-2"
+                className="hidden lg:flex items-center gap-0.5 xl:gap-2"
               >
                 {navLinks.map((link) => {
                   const isActive = activeKey === link.sectionId
@@ -229,7 +229,7 @@ export default function Navbar({ onBeforeNavigate }: NavbarProps) {
                       onFocus={() => handleNavPrefetch(link)}
                       onClick={() => handleNavClick(link)}
                       aria-current={isActive ? 'location' : undefined}
-                      className={`relative px-3.5 py-2 text-sm font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${
+                      className={`relative px-2.5 xl:px-3.5 py-2 text-sm font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${
                         isActive
                           ? isDark
                             ? 'text-white'
@@ -258,7 +258,7 @@ export default function Navbar({ onBeforeNavigate }: NavbarProps) {
               </nav>
 
               {/* Zona 3: Utilidades + CTA principal */}
-              <div className="hidden md:flex items-center gap-2 lg:gap-2.5 shrink-0">
+              <div className="hidden lg:flex items-center gap-2 xl:gap-2.5 shrink-0">
                 {isAuthenticated && (
                   <button
                     type="button"
@@ -312,7 +312,7 @@ export default function Navbar({ onBeforeNavigate }: NavbarProps) {
               </div>
 
               {/* Mobile Controls */}
-              <div className="md:hidden flex items-center gap-1.5 shrink-0">
+              <div className="lg:hidden flex items-center gap-1.5 shrink-0">
                 <LanguageToggle compact />
                 <ThemeToggle compact />
                 <button
@@ -349,7 +349,7 @@ export default function Navbar({ onBeforeNavigate }: NavbarProps) {
               transition={{ duration: 0.18 }}
               onClick={() => setIsOpen(false)}
               aria-hidden="true"
-              className="md:hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-xs"
+              className="lg:hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-xs"
             />
 
             <m.div
@@ -362,7 +362,7 @@ export default function Navbar({ onBeforeNavigate }: NavbarProps) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={shouldReduceMotion ? undefined : { opacity: 0, y: -10, scale: 0.98 }}
               transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className={`md:hidden fixed top-16 inset-x-3 z-50 rounded-2xl p-4 border shadow-2xl transition-colors ${
+              className={`lg:hidden fixed top-16 inset-x-3 z-50 rounded-2xl p-4 border shadow-2xl transition-colors ${
                 isDark
                   ? 'bg-gray-950/96 border-gray-800 text-white backdrop-blur-xl'
                   : 'bg-white/96 border-slate-200 text-slate-900 backdrop-blur-xl'

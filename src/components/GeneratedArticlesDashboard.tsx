@@ -1056,18 +1056,24 @@ export default function GeneratedArticlesDashboard() {
 
       {/* FULL ARTICLE DETAIL MODAL */}
       {activeArticle && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fade-in">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/75 backdrop-blur-sm animate-fade-in"
+          onClick={() => setActiveArticle(null)}
+        >
           <div
-            className={`border rounded-3xl w-full max-w-3xl max-h-[85vh] flex flex-col shadow-2xl relative overflow-hidden transition-colors ${
+            role="dialog"
+            aria-modal="true"
+            aria-label={activeArticle.title || activeArticle.topic}
+            className={`border rounded-3xl w-full max-w-3xl max-h-[92dvh] flex flex-col shadow-2xl relative overflow-hidden transition-colors ${
               isDark ? 'bg-gray-900 border-gray-800 text-white' : 'bg-white border-slate-200 text-slate-900'
             }`}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className={`p-6 border-b flex items-start justify-between gap-4 ${
+            <div className={`shrink-0 p-4 sm:p-6 border-b flex items-start justify-between gap-3 ${
               isDark ? 'border-gray-800 bg-gray-950/60' : 'border-slate-200 bg-slate-50'
             }`}>
-              <div className="space-y-2">
+              <div className="space-y-2 min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-semibold border ${
                     activeArticle.ai_provider === 'groq'
@@ -1144,14 +1150,14 @@ export default function GeneratedArticlesDashboard() {
                   <span className="text-amber-500 font-semibold">{(activeArticle.generation_time_ms / 1000).toFixed(2)}s ({activeArticle.generation_time_ms} ms)</span>
                 </div>
               )}
-              <div>
+              <div className="min-w-0">
                 <span className={`font-sans ${isDark ? 'text-gray-500' : 'text-slate-500'}`}>ID BD: </span>
-                <span className="text-gray-400 text-[10px]">{activeArticle.id}</span>
+                <span className="text-gray-400 text-[10px] break-all">{activeArticle.id}</span>
               </div>
             </div>
 
             {/* Modal Body: Article Content */}
-            <div className={`p-6 overflow-y-auto space-y-4 flex-1 text-sm leading-relaxed ${
+            <div className={`p-4 sm:p-6 overflow-y-auto space-y-4 flex-1 text-sm leading-relaxed break-words ${
               isDark ? 'text-gray-300' : 'text-slate-700'
             }`}>
               {activeArticle.status === 'error' ? (

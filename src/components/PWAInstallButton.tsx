@@ -70,7 +70,7 @@ export default function PWAInstallButton({
           <div
             ref={modalRef}
             tabIndex={-1}
-            className={`w-full max-w-sm rounded-2xl border p-6 shadow-2xl outline-none ${
+            className={`w-full max-w-sm max-h-[92dvh] overflow-y-auto rounded-2xl border p-5 sm:p-6 shadow-2xl outline-none ${
               isDark
                 ? 'bg-gray-900 border-gray-700 text-slate-100'
                 : 'bg-white border-slate-200 text-slate-900'

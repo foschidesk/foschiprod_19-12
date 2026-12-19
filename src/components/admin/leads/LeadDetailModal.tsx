@@ -58,7 +58,7 @@ export default function LeadDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/75 backdrop-blur-sm animate-fade-in"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
@@ -69,29 +69,29 @@ export default function LeadDetailModal({
         aria-modal="true"
         aria-label={`Detalle de ${lead.name}`}
         tabIndex={-1}
-        className={`relative w-full max-w-2xl rounded-3xl border shadow-2xl overflow-hidden flex flex-col max-h-[90vh] outline-none ${
+        className={`relative w-full max-w-2xl rounded-3xl border shadow-2xl overflow-hidden flex flex-col max-h-[92dvh] outline-none ${
           isDark ? 'bg-gray-900 border-gray-800 text-white' : 'bg-white border-slate-200 text-slate-900'
         }`}
       >
         <div
-          className={`p-6 border-b flex items-start justify-between gap-4 ${
+          className={`shrink-0 p-4 sm:p-6 border-b flex items-start justify-between gap-3 ${
             isDark ? 'border-gray-800' : 'border-slate-200'
           }`}
         >
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white text-lg font-bold uppercase shadow-md shadow-cyan-500/20">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white text-base sm:text-lg font-bold uppercase shadow-md shadow-cyan-500/20 shrink-0">
               {lead.name.slice(0, 2)}
             </div>
-            <div>
-              <h3 className={`text-xl font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>{lead.name}</h3>
-              <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-gray-400">
-                <span className="flex items-center gap-1">
-                  <Mail className="w-3 h-3" />
-                  {lead.email}
+            <div className="min-w-0">
+              <h3 className={`text-lg sm:text-xl font-bold break-words ${isDark ? 'text-white' : 'text-slate-900'}`}>{lead.name}</h3>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1 text-xs text-gray-400">
+                <span className="flex items-center gap-1 min-w-0">
+                  <Mail className="w-3 h-3 shrink-0" />
+                  <span className="break-all">{lead.email}</span>
                 </span>
                 {lead.phone && (
                   <span className="flex items-center gap-1 font-mono">
-                    <Phone className="w-3 h-3" />
+                    <Phone className="w-3 h-3 shrink-0" />
                     {lead.phone}
                   </span>
                 )}
@@ -101,7 +101,7 @@ export default function LeadDetailModal({
 
           <button
             onClick={onClose}
-            className={`p-2 rounded-xl transition-colors ${
+            className={`p-2 rounded-xl transition-colors shrink-0 ${
               isDark ? 'text-gray-400 hover:text-white hover:bg-gray-800' : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100'
             }`}
             aria-label="Cerrar detalle"
@@ -110,7 +110,7 @@ export default function LeadDetailModal({
           </button>
         </div>
 
-        <div className="p-6 overflow-y-auto space-y-6">
+        <div className="p-4 sm:p-6 overflow-y-auto space-y-6">
           <div className="flex flex-wrap items-center gap-2.5">
             {waUrl && (
               <a
@@ -183,7 +183,7 @@ export default function LeadDetailModal({
                   onUpdateLeadLocal({ ...lead, status: newSt })
                   onQuickStatusChange(lead, newSt)
                 }}
-                className={`text-xs font-medium px-2 py-1 rounded-lg border outline-none cursor-pointer ${
+                className={`w-full text-xs font-medium px-2 py-1 rounded-lg border outline-none cursor-pointer ${
                   STATUS_CONFIG[lead.status]?.bg || 'bg-gray-800'
                 } ${STATUS_CONFIG[lead.status]?.text || 'text-gray-300'} ${
                   STATUS_CONFIG[lead.status]?.border || 'border-gray-700'
@@ -304,7 +304,7 @@ export default function LeadDetailModal({
         </div>
 
         <div
-          className={`p-4 border-t flex items-center justify-between ${
+          className={`shrink-0 p-4 border-t flex flex-wrap items-center justify-between gap-2 ${
             isDark ? 'border-gray-800 bg-gray-950/40' : 'border-slate-200 bg-slate-50'
           }`}
         >

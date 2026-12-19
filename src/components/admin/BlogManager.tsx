@@ -764,7 +764,7 @@ export default function BlogManager({ onTotalCountChange, onOpenPublicBlog }: Bl
       {/* Create / Edit Modal */}
       {modalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/65 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-6 bg-black/65 backdrop-blur-xs"
           role="presentation"
           onClick={(e) => {
             if (e.target === e.currentTarget) closeModal()
@@ -775,17 +775,17 @@ export default function BlogManager({ onTotalCountChange, onOpenPublicBlog }: Bl
             role="dialog"
             aria-modal="true"
             aria-labelledby="blog-editor-title"
-            className={`w-full max-w-4xl max-h-[92vh] rounded-2xl border flex flex-col overflow-hidden shadow-2xl ${
+            className={`w-full max-w-4xl max-h-[92dvh] rounded-2xl border flex flex-col overflow-hidden shadow-2xl ${
               isDark ? 'bg-gray-900 border-gray-800 text-white' : 'bg-white border-slate-200 text-slate-900'
             }`}
           >
             {/* Modal Header */}
-            <div className={`px-5 py-4 border-b flex items-center justify-between gap-3 ${
+            <div className={`shrink-0 px-4 sm:px-5 py-3.5 sm:py-4 border-b flex items-center justify-between gap-3 ${
               isDark ? 'border-gray-800' : 'border-slate-200'
             }`}>
-              <div className="flex items-center gap-2.5">
-                <Sparkles className="w-5 h-5 text-cyan-500" />
-                <h3 id="blog-editor-title" className="text-base sm:text-lg font-bold">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <Sparkles className="w-5 h-5 text-cyan-500 shrink-0" />
+                <h3 id="blog-editor-title" className="text-base sm:text-lg font-bold truncate">
                   {editingArticle ? 'Editar Artículo' : 'Nuevo Artículo del Blog'}
                 </h3>
               </div>
@@ -794,7 +794,7 @@ export default function BlogManager({ onTotalCountChange, onOpenPublicBlog }: Bl
                 onClick={closeModal}
                 disabled={saving}
                 aria-label="Cerrar editor"
-                className={`p-1.5 rounded-lg transition-colors ${
+                className={`p-1.5 rounded-lg transition-colors shrink-0 ${
                   isDark ? 'text-gray-400 hover:text-white hover:bg-gray-800' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'
                 }`}
               >
@@ -803,7 +803,7 @@ export default function BlogManager({ onTotalCountChange, onOpenPublicBlog }: Bl
             </div>
 
             {/* Modal Form Body */}
-            <form onSubmit={handleSave} className="flex-1 overflow-y-auto p-5 space-y-4">
+            <form onSubmit={handleSave} className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="md:col-span-2">
                   <label className={`block text-xs font-semibold mb-1.5 ${isDark ? 'text-gray-300' : 'text-slate-700'}`}>
@@ -1044,7 +1044,7 @@ export default function BlogManager({ onTotalCountChange, onOpenPublicBlog }: Bl
               </div>
 
               {/* Footer Buttons */}
-              <div className={`pt-3 border-t flex items-center justify-end gap-2 ${
+              <div className={`pt-3 border-t flex flex-wrap items-center justify-end gap-2 ${
                 isDark ? 'border-gray-800' : 'border-slate-200'
               }`}>
                 <button

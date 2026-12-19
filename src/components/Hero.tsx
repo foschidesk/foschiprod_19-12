@@ -174,7 +174,7 @@ export default function Hero() {
             initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-6 flex flex-col justify-center text-left"
+            className="lg:col-span-6 min-w-0 flex flex-col justify-center text-left"
           >
             <p
               className={`text-xs font-mono uppercase tracking-wider font-semibold mb-4 ${
@@ -215,7 +215,7 @@ export default function Hero() {
             </p>
 
             {/* CTAs */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 mb-8">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3.5 mb-8">
               <button
                 type="button"
                 onMouseEnter={prefetchContactPage}
@@ -260,7 +260,7 @@ export default function Hero() {
             initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-6 flex"
+            className="lg:col-span-6 min-w-0 flex"
           >
             <div
               onMouseMove={handleSpotlightMove}
@@ -282,7 +282,7 @@ export default function Hero() {
                     {isEn ? 'Solution preview' : 'Vista previa de solución'}
                   </span>
                   <div
-                    className={`inline-flex items-center gap-1 p-1 rounded-xl border ${
+                    className={`inline-flex max-w-full overflow-x-auto items-center gap-1 p-1 rounded-xl border ${
                       isDark ? 'bg-gray-950 border-gray-800' : 'bg-slate-100 border-slate-200'
                     }`}
                     role="tablist"
@@ -394,7 +394,7 @@ export default function Hero() {
 
               {/* Pie del preview con resultado y acción directa */}
               <div
-                className={`relative z-10 pt-4 border-t flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+                className={`relative z-10 pt-4 border-t flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3 ${
                   isDark ? 'border-gray-800' : 'border-slate-200'
                 }`}
               >

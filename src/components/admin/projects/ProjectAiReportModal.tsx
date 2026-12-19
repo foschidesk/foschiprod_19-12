@@ -84,7 +84,7 @@ export default function ProjectAiReportModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm overflow-y-auto animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/75 backdrop-blur-sm animate-fade-in"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
@@ -95,27 +95,27 @@ export default function ProjectAiReportModal({
         aria-modal="true"
         aria-label={`Generador de Sprint Updates para ${project.title}`}
         tabIndex={-1}
-        className={`my-8 max-w-3xl w-full rounded-3xl border shadow-2xl p-6 sm:p-8 transition-all outline-none ${
+        className={`max-w-3xl w-full rounded-3xl border shadow-2xl max-h-[92dvh] flex flex-col overflow-hidden transition-all outline-none ${
           isDark
             ? 'bg-gray-900 border-gray-800 text-white'
             : 'bg-white border-slate-200 text-slate-900'
         }`}
       >
-        <div className="flex items-start justify-between pb-4 border-b border-gray-200 dark:border-gray-800 mb-6">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-500 via-indigo-600 to-cyan-500 flex items-center justify-center text-white shadow-lg shadow-purple-500/20">
-              <Sparkles className="w-6 h-6" />
+        <div className="shrink-0 flex items-start justify-between gap-3 p-4 sm:p-6 pb-4 border-b border-gray-200 dark:border-gray-800">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-purple-500 via-indigo-600 to-cyan-500 flex items-center justify-center text-white shadow-lg shadow-purple-500/20 shrink-0">
+              <Sparkles className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-lg font-bold">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-base sm:text-lg font-bold">
                   Generador de Sprint Updates con IA
                 </h3>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/10 text-purple-400 border border-purple-500/20">
                   ai-proxy
                 </span>
               </div>
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-gray-400 break-words">
                 Proyecto: <strong className="text-cyan-400">{project.title}</strong> • Cliente: {project.client_name}
               </p>
             </div>
@@ -124,11 +124,14 @@ export default function ProjectAiReportModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 transition-colors"
+            aria-label="Cerrar modal"
+            className="p-2 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 transition-colors shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
+
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6">
 
         {/* Config Controls */}
         <div
@@ -194,7 +197,7 @@ export default function ProjectAiReportModal({
         </div>
 
         {/* Action Bar */}
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <span className="text-xs text-gray-400">
             {generatedReport
               ? 'Reporte generado y formateado:'
@@ -227,7 +230,7 @@ export default function ProjectAiReportModal({
         {generatedReport && (
           <div className="space-y-4 animate-fade-in">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 dark:border-gray-800 pb-2">
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setActiveTab('preview')}
@@ -265,7 +268,7 @@ export default function ProjectAiReportModal({
                 </button>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() =>
@@ -315,17 +318,18 @@ export default function ProjectAiReportModal({
               }`}
             >
               {activeTab === 'whatsapp' ? (
-                <div className="p-4 rounded-xl bg-emerald-950/20 border border-emerald-800/30 text-emerald-300 font-mono whitespace-pre-wrap">
+                <div className="p-4 rounded-xl bg-emerald-950/20 border border-emerald-800/30 text-emerald-300 font-mono whitespace-pre-wrap break-words">
                   {whatsappSummary}
                 </div>
               ) : (
-                <div className="whitespace-pre-wrap font-mono text-[11px] leading-relaxed">
+                <div className="whitespace-pre-wrap break-words font-mono text-[11px] leading-relaxed">
                   {generatedReport}
                 </div>
               )}
             </div>
           </div>
         )}
+        </div>
       </div>
     </div>
   )

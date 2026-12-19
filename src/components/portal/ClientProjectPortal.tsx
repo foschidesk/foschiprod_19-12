@@ -196,18 +196,18 @@ export default function ClientProjectPortal() {
       <header className={`sticky top-0 z-40 backdrop-blur-md border-b transition-colors ${
         isDark ? 'bg-gray-950/80 border-gray-800' : 'bg-white/80 border-slate-200 shadow-xs'
       }`}>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Link to="/" className="flex items-center group" aria-label="FoschiDesk_ Inicio">
+        <div className="max-w-6xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <Link to="/" className="flex items-center group shrink-0" aria-label="FoschiDesk_ Inicio">
               <BrandLogo size="sm" />
             </Link>
-            <span className="text-gray-400">/</span>
-            <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20">
+            <span className="hidden sm:inline text-gray-400">/</span>
+            <span className="hidden sm:inline-flex text-xs font-medium px-2.5 py-1 rounded-full bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 whitespace-nowrap">
               Portal de Cliente
             </span>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={handleCopyLink}
               className={`p-2 rounded-xl text-xs font-medium border flex items-center gap-1.5 transition-all ${
@@ -256,13 +256,13 @@ export default function ClientProjectPortal() {
                 {project.title}
               </h1>
 
-              <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-500 dark:text-gray-400">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm text-gray-500 dark:text-gray-400">
                 <Building2 className="w-4 h-4 text-cyan-500 shrink-0" />
-                <span className="font-semibold text-slate-800 dark:text-gray-200">{project.client_name}</span>
+                <span className="font-semibold text-slate-800 dark:text-gray-200 break-words">{project.client_name}</span>
                 {project.client_email && (
                   <>
-                    <span>•</span>
-                    <span>{project.client_email}</span>
+                    <span className="hidden sm:inline">•</span>
+                    <span className="break-all">{project.client_email}</span>
                   </>
                 )}
               </div>
@@ -277,15 +277,15 @@ export default function ClientProjectPortal() {
             </div>
 
             {/* Quick Actions (Live URL / Repo) */}
-            <div className="flex flex-wrap lg:flex-col gap-2.5 shrink-0">
+            <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0 w-full lg:w-auto">
               {safeLiveUrl && (
                 <a
                   href={safeLiveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-5 py-3 bg-primary-gradient hover:brightness-110 text-white rounded-xl text-xs sm:text-sm font-semibold shadow-primary flex items-center justify-center gap-2 transition-all hover:scale-[1.02]"
+                  className="w-full sm:w-auto px-5 py-3 bg-primary-gradient hover:brightness-110 text-white rounded-xl text-xs sm:text-sm font-semibold shadow-primary flex items-center justify-center gap-2 transition-all hover:scale-[1.02]"
                 >
-                  <ExternalLink className="w-4 h-4" />
+                  <ExternalLink className="w-4 h-4 shrink-0" />
                   <span>Ver Demo / Producción</span>
                 </a>
               )}
@@ -294,13 +294,13 @@ export default function ClientProjectPortal() {
                   href={safeRepoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`px-5 py-3 rounded-xl text-xs sm:text-sm font-semibold border flex items-center justify-center gap-2 transition-all ${
+                  className={`w-full sm:w-auto px-5 py-3 rounded-xl text-xs sm:text-sm font-semibold border flex items-center justify-center gap-2 transition-all ${
                     isDark
                       ? 'bg-gray-800/80 hover:bg-gray-700 border-gray-700 text-gray-200'
                       : 'bg-white hover:bg-slate-100 border-slate-300 text-slate-800 shadow-xs'
                   }`}
                 >
-                  <Github className="w-4 h-4" />
+                  <Github className="w-4 h-4 shrink-0" />
                   <span>Repositorio de Código</span>
                 </a>
               )}
@@ -310,9 +310,9 @@ export default function ClientProjectPortal() {
                 )}
                 target="_blank"
                 rel="noreferrer"
-                className="px-5 py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs sm:text-sm font-semibold shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition-all hover:scale-[1.02]"
+                className="w-full sm:w-auto px-5 py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs sm:text-sm font-semibold shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition-all hover:scale-[1.02]"
               >
-                <MessageCircle className="w-4 h-4" />
+                <MessageCircle className="w-4 h-4 shrink-0" />
                 <span>Contactar a FoschiDesk_</span>
               </a>
             </div>

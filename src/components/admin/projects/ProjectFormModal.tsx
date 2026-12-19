@@ -149,7 +149,7 @@ export default function ProjectFormModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm overflow-y-auto animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/70 backdrop-blur-sm animate-fade-in"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
@@ -160,22 +160,22 @@ export default function ProjectFormModal({
         aria-modal="true"
         aria-label={editingProject ? 'Editar Proyecto' : 'Nuevo Proyecto'}
         tabIndex={-1}
-        className={`my-8 max-w-2xl w-full rounded-3xl border shadow-2xl p-6 sm:p-8 transition-all outline-none ${
+        className={`max-w-2xl w-full rounded-3xl border shadow-2xl max-h-[92dvh] flex flex-col overflow-hidden transition-all outline-none ${
           isDark
             ? 'bg-gray-900 border-gray-800 text-white'
             : 'bg-white border-slate-200 text-slate-900'
         }`}
       >
-        <div className="flex items-center justify-between pb-4 border-b border-gray-200 dark:border-gray-800 mb-6">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white shadow-md">
+        <div className="shrink-0 flex items-center justify-between gap-3 p-4 sm:p-6 pb-4 border-b border-gray-200 dark:border-gray-800">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white shadow-md shrink-0">
               <FolderGit2 className="w-5 h-5" />
             </div>
-            <div>
-              <h3 className="text-lg font-bold">
+            <div className="min-w-0">
+              <h3 className="text-base sm:text-lg font-bold truncate">
                 {editingProject ? 'Editar Proyecto' : 'Nuevo Proyecto'}
               </h3>
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-gray-400 truncate">
                 Almacenamiento estructurado en PostgreSQL con RLS
               </p>
             </div>
@@ -184,13 +184,14 @@ export default function ProjectFormModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 transition-colors"
+            aria-label="Cerrar modal"
+            className="p-2 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 transition-colors shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
           {/* Row 1: Title & Category */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -333,7 +334,7 @@ export default function ProjectFormModal({
           </div>
 
           {/* Row 4: Budget & Dates */}
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold mb-1.5">
                 Presupuesto ($USD)
@@ -486,9 +487,9 @@ export default function ProjectFormModal({
                     isDark ? 'bg-gray-950/40 border-gray-800' : 'bg-slate-50 border-slate-200'
                   }`}
                 >
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
                     <CheckSquare className="w-3.5 h-3.5 text-cyan-500 shrink-0" />
-                    <span>{d}</span>
+                    <span className="break-words min-w-0">{d}</span>
                   </div>
                   <button
                     type="button"
@@ -536,7 +537,7 @@ export default function ProjectFormModal({
           </div>
 
           {/* Submit Buttons */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-200 dark:border-gray-800">
+          <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3 pt-4 border-t border-gray-200 dark:border-gray-800">
             <button
               type="button"
               onClick={onClose}

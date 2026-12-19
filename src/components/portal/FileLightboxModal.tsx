@@ -209,23 +209,23 @@ export default function FileLightboxModal({
       {/* ============================================================ */}
       {/* TOPBAR: Controls & Status                                    */}
       {/* ============================================================ */}
-      <header className="h-16 border-b border-white/10 px-4 sm:px-6 flex items-center justify-between gap-3 bg-black/40 backdrop-blur-md z-30 shrink-0">
+      <header className="h-16 border-b border-white/10 px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-3 bg-black/40 backdrop-blur-md z-30 shrink-0">
         {/* Left: File Title & Index */}
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-300 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-300 shrink-0">
             {fileIsImage ? <Maximize2 className="w-4 h-4" /> : <FileText className="w-4 h-4" />}
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-xs sm:text-sm font-bold truncate max-w-[200px] sm:max-w-md" title={currentFile.name}>
+              <h2 className="text-xs sm:text-sm font-bold truncate max-w-[115px] sm:max-w-md" title={currentFile.name}>
                 {currentFile.name}
               </h2>
-              <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${currentCategory.badge}`}>
+              <span className={`hidden sm:inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full border ${currentCategory.badge}`}>
                 {currentCategory.label}
               </span>
             </div>
-            <p className="text-[11px] text-gray-400 mt-0.5">
-              Archivo {currentIndex + 1} de {files.length} • {formatFileSize(currentFile.file_size)}
+            <p className="text-[11px] text-gray-400 mt-0.5 truncate">
+              {currentIndex + 1}/{files.length} • {formatFileSize(currentFile.file_size)}
             </p>
           </div>
         </div>

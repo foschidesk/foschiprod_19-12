@@ -462,7 +462,7 @@ export default function AdminGenerationLogsSection({
 
       {selectedArticleDetail && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fade-in"
+          className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/75 backdrop-blur-sm animate-fade-in"
           onClick={(e) => {
             if (e.target === e.currentTarget) setSelectedArticleDetail(null)
           }}
@@ -473,12 +473,12 @@ export default function AdminGenerationLogsSection({
             aria-modal="true"
             aria-label={selectedArticleDetail.title || selectedArticleDetail.topic}
             tabIndex={-1}
-            className={`relative w-full max-w-3xl rounded-3xl border shadow-2xl overflow-hidden flex flex-col max-h-[90vh] outline-none ${
+            className={`relative w-full max-w-3xl rounded-3xl border shadow-2xl overflow-hidden flex flex-col max-h-[92dvh] outline-none ${
               isDark ? 'bg-gray-900 border-gray-800 text-white' : 'bg-white border-slate-200 text-slate-900'
             }`}
           >
             <div
-              className={`p-6 border-b flex items-start justify-between gap-4 ${
+              className={`shrink-0 p-4 sm:p-6 border-b flex items-start justify-between gap-3 ${
                 isDark ? 'border-gray-800' : 'border-slate-200'
               }`}
             >
@@ -512,7 +512,7 @@ export default function AdminGenerationLogsSection({
                     {formatCreationDate(selectedArticleDetail.created_at)}
                   </span>
                 </div>
-                <h3 className={`text-xl font-bold truncate ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                <h3 className={`text-lg sm:text-xl font-bold whitespace-normal sm:truncate break-words ${isDark ? 'text-white' : 'text-slate-900'}`}>
                   {selectedArticleDetail.title || selectedArticleDetail.topic}
                 </h3>
                 <p className={`text-xs mt-1 ${isDark ? 'text-gray-400' : 'text-slate-500'}`}>
@@ -533,8 +533,8 @@ export default function AdminGenerationLogsSection({
               </button>
             </div>
 
-            <div className="p-6 overflow-y-auto space-y-4">
-              <div className="flex items-center justify-between">
+            <div className="p-4 sm:p-6 overflow-y-auto space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span
                   className={`text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 ${
                     isDark ? 'text-gray-400' : 'text-slate-500'
@@ -568,7 +568,7 @@ export default function AdminGenerationLogsSection({
               </div>
 
               <div
-                className={`p-4 rounded-2xl border text-xs font-mono leading-relaxed whitespace-pre-wrap overflow-x-auto max-h-[360px] ${
+                className={`p-4 rounded-2xl border text-xs font-mono leading-relaxed whitespace-pre-wrap break-words overflow-x-auto max-h-[360px] ${
                   isDark
                     ? 'bg-gray-950 border-gray-800 text-gray-300'
                     : 'bg-slate-50 border-slate-200 text-slate-800'
@@ -579,7 +579,7 @@ export default function AdminGenerationLogsSection({
             </div>
 
             <div
-              className={`p-4 border-t flex items-center justify-between ${
+              className={`shrink-0 p-4 border-t flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
                 isDark ? 'border-gray-800 bg-gray-950/50' : 'border-slate-200 bg-slate-50'
               }`}
             >
@@ -588,7 +588,7 @@ export default function AdminGenerationLogsSection({
                   ? `Tiempo de respuesta: ${selectedArticleDetail.generation_time_ms}ms`
                   : ''}
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                 <button
                   onClick={() => {
                     setSelectedArticleDetail(null)

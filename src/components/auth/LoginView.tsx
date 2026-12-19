@@ -246,34 +246,32 @@ export default function LoginView() {
   }
 
   return (
-    <div className={`min-h-screen flex flex-col justify-center items-center px-4 py-12 relative overflow-hidden transition-colors duration-300 ${
+    <div className={`min-h-dvh flex flex-col justify-between items-center px-4 py-5 sm:py-8 relative overflow-x-clip transition-colors duration-300 ${
       isDark ? 'bg-gray-950 text-white' : 'bg-slate-50 text-slate-900'
     }`}>
       {/* Background Ambience */}
-      <div className={`absolute top-1/4 left-1/4 w-96 h-96 rounded-full blur-3xl pointer-events-none ${
+      <div className={`fixed top-1/4 left-1/4 w-96 h-96 rounded-full blur-3xl pointer-events-none ${
         isDark ? 'bg-cyan-500/10' : 'bg-cyan-500/15'
       }`} />
-      <div className={`absolute bottom-1/4 right-1/4 w-96 h-96 rounded-full blur-3xl pointer-events-none ${
+      <div className={`fixed bottom-1/4 right-1/4 w-96 h-96 rounded-full blur-3xl pointer-events-none ${
         isDark ? 'bg-blue-600/10' : 'bg-blue-600/10'
       }`} />
-      <div className="absolute inset-0 bg-[linear-gradient(rgba(59,130,246,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(99,102,241,0.035)_1px,transparent_1px)] bg-[size:50px_50px] pointer-events-none" />
+      <div className="fixed inset-0 bg-[linear-gradient(rgba(59,130,246,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(99,102,241,0.035)_1px,transparent_1px)] bg-[size:50px_50px] pointer-events-none" />
 
-      {/* Top Navigation Bar: Back & Theme */}
-      <div className="absolute top-6 left-6 z-20">
+      {/* Top Navigation Bar: Back & Theme (in normal flow so it never overlaps on short screens) */}
+      <div className="w-full max-w-5xl flex items-center justify-between gap-3 relative z-20 mb-6 sm:mb-4">
         <button
           onClick={() => setActiveView('public')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all backdrop-blur-md border ${
+          className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all backdrop-blur-md border whitespace-nowrap shrink-0 ${
             isDark
               ? 'bg-gray-900/80 hover:bg-gray-800 border-gray-800 text-gray-300 hover:text-white'
               : 'bg-white hover:bg-slate-100 border-slate-300 text-slate-700 hover:text-slate-900 shadow-xs'
           }`}
         >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Volver al sitio web</span>
+          <ArrowLeft className="w-4 h-4 shrink-0" />
+          <span>Volver al sitio</span>
         </button>
-      </div>
 
-      <div className="absolute top-6 right-6 z-20">
         <ThemeToggle compact />
       </div>
 
@@ -302,9 +300,9 @@ export default function LoginView() {
             {mode === 'reset_success' && 'Tu contraseña ha sido actualizada con éxito'}
           </p>
 
-          <div className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold border bg-amber-500/10 border-amber-500/25 text-amber-500 dark:text-amber-400">
-            <Lock className="w-3 h-3" />
-            <span>Acceso Restringido • Registro Público Deshabilitado</span>
+          <div className="mt-3 inline-flex flex-wrap items-center justify-center text-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold border bg-amber-500/10 border-amber-500/25 text-amber-500 dark:text-amber-400 max-w-full">
+            <Lock className="w-3 h-3 shrink-0" />
+            <span>Acceso Restringido • Sin Registro Público</span>
           </div>
         </div>
 
@@ -454,9 +452,9 @@ export default function LoginView() {
                   </>
                 ) : (
                   <>
-                    <LogIn className="w-4 h-4" />
-                    <span>Ingresar al Panel Administrativo</span>
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                    <LogIn className="w-4 h-4 shrink-0" />
+                    <span className="whitespace-nowrap">Ingresar al Panel</span>
+                    <ArrowRight className="w-4 h-4 shrink-0 group-hover:translate-x-1 transition-transform" />
                   </>
                 )}
               </button>
@@ -862,13 +860,14 @@ export default function LoginView() {
         </div>
 
         {/* Footer info */}
-        <p className={`text-center text-xs mt-6 flex items-center justify-center gap-1.5 ${
+        <p className={`text-center text-xs mt-6 flex flex-wrap items-center justify-center gap-1.5 ${
           isDark ? 'text-gray-600' : 'text-slate-400'
         }`}>
-          <Lock className="w-3 h-3 text-cyan-500/60" />
+          <Lock className="w-3 h-3 text-cyan-500/60 shrink-0" />
           <span>FoschiDesk_ Enterprise • Autenticación segura con PostgreSQL RLS</span>
         </p>
       </div>
+      <div className="h-4 shrink-0" aria-hidden="true" />
     </div>
   )
 }

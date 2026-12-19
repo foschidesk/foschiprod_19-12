@@ -48,7 +48,7 @@ export default function ProjectSharePortalModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/75 backdrop-blur-sm animate-fade-in"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
@@ -59,7 +59,7 @@ export default function ProjectSharePortalModal({
         aria-modal="true"
         aria-label={`Portal Seguro para ${project.client_name}`}
         tabIndex={-1}
-        className={`max-w-xl w-full rounded-3xl border shadow-2xl p-6 sm:p-8 transition-all outline-none ${
+        className={`max-w-xl w-full rounded-3xl border shadow-2xl p-4 sm:p-8 max-h-[92dvh] overflow-y-auto transition-all outline-none ${
           isDark
             ? 'bg-gray-900 border-gray-800 text-white'
             : 'bg-white border-slate-200 text-slate-900'
@@ -115,7 +115,7 @@ export default function ProjectSharePortalModal({
                 </span>
               )}
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-col sm:flex-row gap-2">
               <input
                 type="text"
                 readOnly
@@ -123,7 +123,7 @@ export default function ProjectSharePortalModal({
                   portalUrl ||
                   'Sin token criptográfico activo — presioná "Generar"'
                 }
-                className={`flex-1 px-3.5 py-2.5 rounded-xl text-xs font-mono border select-all ${
+                className={`flex-1 min-w-0 px-3.5 py-2.5 rounded-xl text-xs font-mono border select-all ${
                   isDark
                     ? 'bg-gray-950 border-gray-700 text-cyan-400'
                     : 'bg-slate-50 border-slate-300 text-cyan-700'

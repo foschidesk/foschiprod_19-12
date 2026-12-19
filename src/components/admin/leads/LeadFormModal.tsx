@@ -30,7 +30,7 @@ export default function LeadFormModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/75 backdrop-blur-sm animate-fade-in"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
@@ -41,17 +41,17 @@ export default function LeadFormModal({
         aria-modal="true"
         aria-label={isCreate ? 'Registrar Nuevo Cliente / Lead' : 'Editar Datos del Cliente'}
         tabIndex={-1}
-        className={`relative w-full max-w-xl rounded-3xl border shadow-2xl overflow-hidden flex flex-col max-h-[90vh] outline-none ${
+        className={`relative w-full max-w-xl rounded-3xl border shadow-2xl overflow-hidden flex flex-col max-h-[92dvh] outline-none ${
           isDark ? 'bg-gray-900 border-gray-800 text-white' : 'bg-white border-slate-200 text-slate-900'
         }`}
       >
         <div
-          className={`p-6 border-b flex items-center justify-between ${
+          className={`shrink-0 p-4 sm:p-6 border-b flex items-center justify-between gap-3 ${
             isDark ? 'border-gray-800' : 'border-slate-200'
           }`}
         >
-          <div>
-            <h3 className={`text-xl font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+          <div className="min-w-0">
+            <h3 className={`text-lg sm:text-xl font-bold truncate ${isDark ? 'text-white' : 'text-slate-900'}`}>
               {isCreate ? 'Registrar Nuevo Cliente / Lead' : 'Editar Datos del Cliente'}
             </h3>
             <p className={`text-xs mt-0.5 ${isDark ? 'text-gray-400' : 'text-slate-500'}`}>
@@ -61,7 +61,7 @@ export default function LeadFormModal({
 
           <button
             onClick={onClose}
-            className={`p-2 rounded-xl transition-colors ${
+            className={`p-2 rounded-xl transition-colors shrink-0 ${
               isDark ? 'text-gray-400 hover:text-white hover:bg-gray-800' : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100'
             }`}
             aria-label="Cerrar formulario"
@@ -70,7 +70,7 @@ export default function LeadFormModal({
           </button>
         </div>
 
-        <form onSubmit={onSubmit} className="p-6 overflow-y-auto space-y-4">
+        <form onSubmit={onSubmit} className="p-4 sm:p-6 overflow-y-auto space-y-4">
           {formError && (
             <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-red-500 text-xs flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
@@ -180,7 +180,7 @@ export default function LeadFormModal({
               </select>
             </div>
 
-            <div className="flex items-center pt-6">
+            <div className="flex items-center sm:pt-6">
               <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold">
                 <input
                   type="checkbox"
@@ -227,7 +227,7 @@ export default function LeadFormModal({
             />
           </div>
 
-          <div className="pt-4 flex items-center justify-end gap-3 border-t border-gray-700/50 dark:border-gray-800">
+          <div className="pt-4 flex flex-wrap items-center justify-end gap-2 sm:gap-3 border-t border-gray-700/50 dark:border-gray-800">
             <button
               type="button"
               onClick={onClose}

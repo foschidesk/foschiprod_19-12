@@ -210,16 +210,16 @@ export default function AdminDashboard() {
 
       <div className="flex-1 flex flex-col min-w-0">
         <header
-          className={`sticky top-0 z-30 h-16 backdrop-blur-xl border-b px-4 sm:px-6 flex items-center justify-between transition-colors duration-300 ${
+          className={`sticky top-0 z-30 h-16 backdrop-blur-xl border-b px-3 sm:px-6 flex items-center justify-between gap-2 transition-colors duration-300 ${
             isDark
               ? 'bg-gray-900/80 border-gray-800 text-white'
               : 'bg-white/85 border-slate-200 text-slate-900 shadow-xs'
           }`}
         >
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               onClick={() => setSidebarOpen(true)}
-              className={`p-2 md:hidden rounded-lg ${
+              className={`p-2 md:hidden rounded-lg shrink-0 ${
                 isDark
                   ? 'text-gray-400 hover:text-white hover:bg-gray-800'
                   : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'
@@ -228,27 +228,28 @@ export default function AdminDashboard() {
             >
               <Menu className="w-5 h-5" />
             </button>
-            <div className={`flex items-center gap-2 text-sm ${isDark ? 'text-gray-400' : 'text-slate-600'}`}>
-              <span className={`hidden sm:inline ${isDark ? 'text-gray-500' : 'text-slate-400'}`}>Panel</span>
-              <ChevronRight className={`w-4 h-4 hidden sm:inline ${isDark ? 'text-gray-600' : 'text-slate-300'}`} />
-              <span className={`font-semibold capitalize ${isDark ? 'text-cyan-400' : 'text-cyan-700'}`}>
+            <div className={`flex items-center gap-2 text-sm min-w-0 ${isDark ? 'text-gray-400' : 'text-slate-600'}`}>
+              <span className={`hidden sm:inline shrink-0 ${isDark ? 'text-gray-500' : 'text-slate-400'}`}>Panel</span>
+              <ChevronRight className={`w-4 h-4 hidden sm:inline shrink-0 ${isDark ? 'text-gray-600' : 'text-slate-300'}`} />
+              <span className={`font-semibold capitalize truncate ${isDark ? 'text-cyan-400' : 'text-cyan-700'}`}>
                 {navItems.find((n) => n.id === activeAdminTab)?.label}
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => setCommandPaletteOpen(true)}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs transition-colors cursor-pointer ${
+              className={`flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg border text-xs transition-colors cursor-pointer shrink-0 ${
                 isDark
                   ? 'bg-gray-950/80 hover:bg-gray-800 border-gray-800 text-gray-400 hover:text-white'
                   : 'bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-600 hover:text-slate-900'
               }`}
+              aria-label="Búsqueda rápida (Cmd+K / Ctrl+K)"
               title="Búsqueda rápida (Cmd+K / Ctrl+K)"
             >
-              <Search className="w-3.5 h-3.5 text-cyan-500" />
+              <Search className="w-3.5 h-3.5 text-cyan-500 shrink-0" />
               <span className="hidden sm:inline">Buscar...</span>
               <kbd
                 className={`hidden md:inline px-1.5 py-0.5 rounded text-[10px] font-mono ${
@@ -261,15 +262,15 @@ export default function AdminDashboard() {
 
             <button
               onClick={() => handleTabChange('database')}
-              className={`hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs transition-all hover:scale-105 cursor-pointer ${
+              className={`hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs transition-all cursor-pointer shrink-0 ${
                 isDark
                   ? 'bg-gray-950/80 hover:bg-gray-900 border-gray-800 hover:border-emerald-500/40 text-gray-300'
                   : 'bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-700'
               }`}
               title="Abrir Estado de Base de Datos"
             >
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>Supabase PostgreSQL</span>
+              <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
+              <span>PostgreSQL</span>
               <span className={isDark ? 'text-gray-600' : 'text-slate-400'}>•</span>
               <span className="text-emerald-500 font-mono font-medium">Conectado</span>
             </button>
@@ -279,50 +280,55 @@ export default function AdminDashboard() {
             {activeAdminTab !== 'generator' && (
               <button
                 onClick={() => handleTabChange('generator')}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white rounded-lg text-xs font-semibold shadow-md shadow-cyan-500/20 transition-all hover:scale-105"
+                aria-label="Nuevo Artículo con IA"
+                className="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white rounded-lg text-xs font-semibold shadow-md shadow-cyan-500/20 transition-all shrink-0"
               >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Nuevo Artículo con IA</span>
-                <span className="sm:hidden">Generar</span>
+                <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden lg:inline">Nuevo Artículo con IA</span>
+                <span className="hidden sm:inline lg:hidden">Generar</span>
               </button>
             )}
 
             <button
               onClick={handleOpenPublicBlog}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5 ${
+              className={`hidden sm:flex px-2.5 lg:px-3 py-1.5 rounded-lg text-xs font-medium transition-colors items-center gap-1.5 shrink-0 ${
                 isDark
                   ? 'bg-gray-800 hover:bg-gray-700 text-cyan-300 hover:text-white'
                   : 'bg-cyan-50 hover:bg-cyan-100 text-cyan-800 border border-cyan-200'
               }`}
+              aria-label="Ver Blog Público"
               title="Ver Blog Público"
             >
-              <BookOpen className="w-3.5 h-3.5 text-cyan-500" />
-              <span className="hidden md:inline">Ver Blog</span>
+              <BookOpen className="w-3.5 h-3.5 text-cyan-500 shrink-0" />
+              <span className="hidden lg:inline">Ver Blog</span>
             </button>
 
             <button
               onClick={handleOpenPublicSite}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5 ${
+              className={`hidden sm:flex px-2.5 lg:px-3 py-1.5 rounded-lg text-xs font-medium transition-colors items-center gap-1.5 shrink-0 ${
                 isDark
                   ? 'bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white'
                   : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200'
               }`}
+              aria-label="Ir al Sitio Web"
+              title="Ir al Sitio Web"
             >
-              <Globe className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">Sitio Web</span>
+              <Globe className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden lg:inline">Sitio Web</span>
             </button>
 
             <button
               onClick={logout}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5 ${
+              className={`hidden sm:flex px-2.5 lg:px-3 py-1.5 rounded-lg text-xs font-medium transition-colors items-center gap-1.5 shrink-0 ${
                 isDark
                   ? 'bg-red-950/40 hover:bg-red-900/50 text-red-300 border border-red-800/40'
                   : 'bg-red-50 hover:bg-red-100 text-red-700 border border-red-200'
               }`}
+              aria-label="Cerrar Sesión"
               title="Salir"
             >
-              <LogOut className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">Cerrar Sesión</span>
+              <LogOut className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden lg:inline">Cerrar Sesión</span>
             </button>
           </div>
         </header>

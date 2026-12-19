@@ -143,7 +143,7 @@ export default function AdminCommandPalette({
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-start justify-center pt-[10vh] px-4 bg-black/70 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-[70] flex items-start justify-center pt-[6vh] sm:pt-[10vh] px-3 sm:px-4 bg-black/70 backdrop-blur-sm animate-fade-in"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
@@ -192,7 +192,7 @@ export default function AdminCommandPalette({
           </button>
         </div>
 
-        <div className="max-h-[58vh] overflow-y-auto p-2.5 space-y-3" role="listbox">
+        <div className="max-h-[65dvh] sm:max-h-[58dvh] overflow-y-auto p-2.5 space-y-3" role="listbox">
           {allItems.length === 0 ? (
             <div className="py-12 text-center">
               <Search

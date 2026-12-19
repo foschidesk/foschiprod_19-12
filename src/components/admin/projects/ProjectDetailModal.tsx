@@ -49,7 +49,7 @@ export default function ProjectDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm overflow-y-auto animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/70 backdrop-blur-sm animate-fade-in"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
@@ -60,115 +60,120 @@ export default function ProjectDetailModal({
         aria-modal="true"
         aria-label={`Detalle del proyecto ${project.title}`}
         tabIndex={-1}
-        className={`my-8 max-w-4xl w-full rounded-3xl border shadow-2xl p-6 sm:p-8 max-h-[92vh] overflow-y-auto transition-all outline-none ${
+        className={`max-w-4xl w-full rounded-3xl border shadow-2xl max-h-[92dvh] flex flex-col overflow-hidden transition-all outline-none ${
           isDark
             ? 'bg-gray-900 border-gray-800 text-white'
             : 'bg-white border-slate-200 text-slate-900'
         }`}
       >
-        <div className="flex items-start justify-between pb-4 border-b border-gray-200 dark:border-gray-800 mb-5">
-          <div>
-            <div className="flex items-center gap-2 mb-2">
-              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
-                {project.category}
-              </span>
-              <span
-                className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${
-                  isDark ? statusMeta.bgDark : statusMeta.bgLight
-                }`}
-              >
-                {statusMeta.label}
-              </span>
+        <div className="shrink-0 p-4 sm:p-6 pb-4 border-b border-gray-200 dark:border-gray-800">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2 mb-2">
+                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+                  {project.category}
+                </span>
+                <span
+                  className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${
+                    isDark ? statusMeta.bgDark : statusMeta.bgLight
+                  }`}
+                >
+                  {statusMeta.label}
+                </span>
+              </div>
+              <h3 className="text-lg sm:text-xl font-bold break-words">{project.title}</h3>
+              <p className="text-xs text-gray-400 mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                <Building2 className="w-3.5 h-3.5 text-cyan-500 shrink-0" />
+                <span className="break-words">{project.client_name}</span>
+                {project.client_email && (
+                  <>
+                    <span className="hidden sm:inline">•</span>
+                    <a
+                      href={`mailto:${project.client_email}`}
+                      className="text-cyan-400 hover:underline break-all"
+                    >
+                      {project.client_email}
+                    </a>
+                  </>
+                )}
+              </p>
             </div>
-            <h3 className="text-xl font-bold">{project.title}</h3>
-            <p className="text-xs text-gray-400 mt-1 flex items-center gap-1.5">
-              <Building2 className="w-3.5 h-3.5 text-cyan-500" />
-              <span>{project.client_name}</span>
-              {project.client_email && (
-                <>
-                  <span>•</span>
-                  <a
-                    href={`mailto:${project.client_email}`}
-                    className="text-cyan-400 hover:underline"
-                  >
-                    {project.client_email}
-                  </a>
-                </>
-              )}
-            </p>
+
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Cerrar modal"
+              className="p-2 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 transition-colors shrink-0"
+            >
+              <X className="w-5 h-5" />
+            </button>
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-2 rounded-xl text-gray-400 hover:text-white hover:bg-gray-800 transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          {/* Modal Tabs Navigation */}
+          <div className="flex items-center gap-2 mt-4 pt-3 border-t border-gray-200/70 dark:border-gray-800/70 overflow-x-auto">
+            <button
+              type="button"
+              onClick={() => onTabChange('overview')}
+              className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all whitespace-nowrap shrink-0 ${
+                activeTab === 'overview'
+                  ? 'bg-indigo-600 text-white shadow-md'
+                  : isDark
+                  ? 'text-gray-400 hover:text-white hover:bg-gray-800'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              }`}
+            >
+              <LayoutGrid className="w-4 h-4 shrink-0" />
+              <span>Visión General & Entregables</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onTabChange('files')}
+              className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all whitespace-nowrap shrink-0 ${
+                activeTab === 'files'
+                  ? 'bg-purple-600 text-white shadow-md'
+                  : isDark
+                  ? 'text-gray-400 hover:text-white hover:bg-gray-800'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              }`}
+            >
+              <FolderArchive className="w-4 h-4 text-purple-300 shrink-0" />
+              <span>Archivos & Mockups (Storage)</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onTabChange('time')}
+              className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all whitespace-nowrap shrink-0 ${
+                activeTab === 'time'
+                  ? 'bg-cyan-600 text-white shadow-md'
+                  : isDark
+                  ? 'text-gray-400 hover:text-white hover:bg-gray-800'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              }`}
+            >
+              <Clock className="w-4 h-4 text-cyan-300 shrink-0" />
+              <span>Control de Horas (Time Tracking)</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onTabChange('feedback')}
+              className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all whitespace-nowrap shrink-0 ${
+                activeTab === 'feedback'
+                  ? 'bg-amber-600 text-white shadow-md'
+                  : isDark
+                  ? 'text-gray-400 hover:text-white hover:bg-gray-800'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              }`}
+            >
+              <MessageSquare className="w-4 h-4 text-amber-300 shrink-0" />
+              <span>Feedback & Revisiones</span>
+            </button>
+          </div>
         </div>
 
-        {/* Modal Tabs Navigation */}
-        <div className="flex items-center gap-2 border-b border-gray-200 dark:border-gray-800 pb-3 mb-6 overflow-x-auto">
-          <button
-            type="button"
-            onClick={() => onTabChange('overview')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all whitespace-nowrap ${
-              activeTab === 'overview'
-                ? 'bg-indigo-600 text-white shadow-md'
-                : isDark
-                ? 'text-gray-400 hover:text-white hover:bg-gray-800'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-            }`}
-          >
-            <LayoutGrid className="w-4 h-4" />
-            <span>Visión General & Entregables</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onTabChange('files')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all whitespace-nowrap ${
-              activeTab === 'files'
-                ? 'bg-purple-600 text-white shadow-md'
-                : isDark
-                ? 'text-gray-400 hover:text-white hover:bg-gray-800'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-            }`}
-          >
-            <FolderArchive className="w-4 h-4 text-purple-300" />
-            <span>Archivos & Mockups (Storage)</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onTabChange('time')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all whitespace-nowrap ${
-              activeTab === 'time'
-                ? 'bg-cyan-600 text-white shadow-md'
-                : isDark
-                ? 'text-gray-400 hover:text-white hover:bg-gray-800'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-            }`}
-          >
-            <Clock className="w-4 h-4 text-cyan-300" />
-            <span>Control de Horas (Time Tracking)</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onTabChange('feedback')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all whitespace-nowrap ${
-              activeTab === 'feedback'
-                ? 'bg-amber-600 text-white shadow-md'
-                : isDark
-                ? 'text-gray-400 hover:text-white hover:bg-gray-800'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-            }`}
-          >
-            <MessageSquare className="w-4 h-4 text-amber-300" />
-            <span>Feedback & Revisiones</span>
-          </button>
-        </div>
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6">
 
         {/* TAB 1: OVERVIEW */}
         {activeTab === 'overview' && (
@@ -280,7 +285,7 @@ export default function ProjectDetailModal({
             )}
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-gray-200 dark:border-gray-800">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => onOpenAiReport(project)}
@@ -343,6 +348,7 @@ export default function ProjectDetailModal({
             deliverables={project.deliverables || []}
           />
         )}
+        </div>
       </div>
     </div>
   )

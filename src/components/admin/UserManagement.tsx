@@ -560,14 +560,19 @@ export default function UserManagement() {
 
       {/* Confirmation Modal when granting or revoking admin rights */}
       {confirmModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setConfirmModal(null)
+          }}
+        >
           <div
             ref={confirmModalRef}
             tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-label={confirmModal.newAdminState ? 'Confirmar rol de administrador' : 'Confirmar revocación de administrador'}
-            className={`max-w-md w-full p-6 sm:p-8 rounded-3xl border shadow-2xl transition-all ${
+            className={`max-w-md w-full p-5 sm:p-8 rounded-3xl border shadow-2xl max-h-[92dvh] overflow-y-auto transition-all outline-none ${
               isDark ? 'bg-gray-900 border-gray-800 text-white' : 'bg-white border-slate-200 text-slate-900'
             }`}
           >
@@ -591,23 +596,23 @@ export default function UserManagement() {
               {confirmModal.newAdminState ? (
                 <>
                   Estás a punto de otorgar acceso administrativo total a la cuenta{' '}
-                  <strong className="text-cyan-500 font-mono">{confirmModal.user.email}</strong>.
+                  <strong className="text-cyan-500 font-mono break-all">{confirmModal.user.email}</strong>.
                   Este usuario podrá gestionar proyectos, leads, usuarios e integraciones de IA.
                 </>
               ) : (
                 <>
                   Estás a punto de revocar los permisos de administrador para la cuenta{' '}
-                  <strong className="text-cyan-500 font-mono">{confirmModal.user.email}</strong>.
+                  <strong className="text-cyan-500 font-mono break-all">{confirmModal.user.email}</strong>.
                   Este usuario ya no podrá acceder al panel administrativo ni utilizar herramientas privilegiadas.
                 </>
               )}
             </p>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={() => setConfirmModal(null)}
-                className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold border transition-all ${
+                className={`sm:flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold border transition-all ${
                   isDark
                     ? 'border-gray-700 text-gray-300 hover:bg-gray-800'
                     : 'border-slate-300 text-slate-700 hover:bg-slate-100'
@@ -622,7 +627,7 @@ export default function UserManagement() {
                 onClick={() =>
                   executeRoleChange(confirmModal.user.id, confirmModal.newAdminState, confirmModal.user.email)
                 }
-                className={`flex-1 py-2.5 px-4 text-white rounded-xl text-xs font-semibold shadow-md transition-all flex items-center justify-center gap-1.5 disabled:opacity-50 ${
+                className={`sm:flex-1 py-2.5 px-4 text-white rounded-xl text-xs font-semibold shadow-md transition-all flex items-center justify-center gap-1.5 disabled:opacity-50 ${
                   confirmModal.newAdminState
                     ? 'bg-cyan-600 hover:bg-cyan-500 shadow-cyan-600/20'
                     : 'bg-red-600 hover:bg-red-500 shadow-red-600/20'

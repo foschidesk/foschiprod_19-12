@@ -27,7 +27,7 @@ export default function LeadDeleteModal({ lead, isDark, onCancel, onConfirm }: L
         aria-modal="true"
         aria-label="¿Eliminar este cliente?"
         tabIndex={-1}
-        className={`relative w-full max-w-md rounded-3xl border shadow-2xl p-6 outline-none ${
+        className={`relative w-full max-w-md rounded-3xl border shadow-2xl p-5 sm:p-6 max-h-[92dvh] overflow-y-auto outline-none ${
           isDark ? 'bg-gray-900 border-gray-800 text-white' : 'bg-white border-slate-200 text-slate-900'
         }`}
       >
@@ -36,12 +36,12 @@ export default function LeadDeleteModal({ lead, isDark, onCancel, onConfirm }: L
         </div>
 
         <h3 className="text-lg font-bold mb-1">¿Eliminar este cliente?</h3>
-        <p className={`text-xs leading-relaxed mb-4 ${isDark ? 'text-gray-400' : 'text-slate-600'}`}>
-          Estás a punto de borrar permanentemente a <strong>{lead.name}</strong> ({lead.email}) de la base de datos
+        <p className={`text-xs leading-relaxed mb-4 break-words ${isDark ? 'text-gray-400' : 'text-slate-600'}`}>
+          Estás a punto de borrar permanentemente a <strong>{lead.name}</strong> (<span className="break-all">{lead.email}</span>) de la base de datos
           PostgreSQL en Supabase. Esta acción no se puede deshacer.
         </p>
 
-        <div className="flex items-center justify-end gap-3 pt-2">
+        <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center sm:justify-end gap-2.5 sm:gap-3 pt-2">
           <button
             onClick={onCancel}
             className={`px-4 py-2 rounded-xl text-xs font-medium border transition-colors ${
