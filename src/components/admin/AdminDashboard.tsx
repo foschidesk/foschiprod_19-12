@@ -11,6 +11,7 @@ import {
   LogOut,
   Menu,
   PlusCircle,
+  Search,
   Sparkles,
 } from 'lucide-react'
 import { useAuth, AdminTab, ROUTES } from '../../context/AuthContext'
@@ -37,6 +38,7 @@ import {
 } from './dashboard/adminNavConfig'
 import AdminSidebar from './dashboard/AdminSidebar'
 import AdminOverviewTab from './dashboard/AdminOverviewTab'
+import AdminCommandPalette from './dashboard/AdminCommandPalette'
 
 const AIAgent = lazy(() => import('../AIAgent'))
 const GeneratedArticlesDashboard = lazy(() => import('../GeneratedArticlesDashboard'))
@@ -57,6 +59,7 @@ export default function AdminDashboard() {
 
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [isCollapsed, setIsCollapsed] = useState(false)
+  const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)
 
   const [stats, setStats] = useState<AdminStats>(INITIAL_ADMIN_STATS)
   const [recentLogs, setRecentLogs] = useState<GeneratedArticle[]>([])
@@ -153,8 +156,16 @@ export default function AdminDashboard() {
       APP_EVENTS.PROJECT_CREATED,
     ]
     events.forEach((ev) => window.addEventListener(ev, handleRefresh))
+    const handleGlobalShortcut = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setCommandPaletteOpen((prev) => !prev)
+      }
+    }
+    window.addEventListener('keydown', handleGlobalShortcut)
     return () => {
       events.forEach((ev) => window.removeEventListener(ev, handleRefresh))
+      window.removeEventListener('keydown', handleGlobalShortcut)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -227,6 +238,27 @@ export default function AdminDashboard() {
           </div>
 
           <div className="flex items-center gap-2.5 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => setCommandPaletteOpen(true)}
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs transition-colors cursor-pointer ${
+                isDark
+                  ? 'bg-gray-950/80 hover:bg-gray-800 border-gray-800 text-gray-400 hover:text-white'
+                  : 'bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-600 hover:text-slate-900'
+              }`}
+              title="Búsqueda rápida (Cmd+K / Ctrl+K)"
+            >
+              <Search className="w-3.5 h-3.5 text-cyan-500" />
+              <span className="hidden sm:inline">Buscar...</span>
+              <kbd
+                className={`hidden md:inline px-1.5 py-0.5 rounded text-[10px] font-mono ${
+                  isDark ? 'bg-gray-800 text-gray-400' : 'bg-white text-slate-500 border border-slate-200'
+                }`}
+              >
+                ⌘K
+              </kbd>
+            </button>
+
             <button
               onClick={() => handleTabChange('database')}
               className={`hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs transition-all hover:scale-105 cursor-pointer ${
@@ -493,6 +525,15 @@ export default function AdminDashboard() {
           </ErrorBoundary>
         </main>
       </div>
+
+      <AdminCommandPalette
+        isOpen={commandPaletteOpen}
+        isDark={isDark}
+        onClose={() => setCommandPaletteOpen(false)}
+        onSelectTab={handleTabChange}
+        onOpenPublicBlog={handleOpenPublicBlog}
+        onOpenPublicSite={handleOpenPublicSite}
+      />
     </div>
   )
 }

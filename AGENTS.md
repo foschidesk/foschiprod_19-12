@@ -23,7 +23,11 @@
 4. **Migraciones:**
    - Solo en `supabase/migrations/` con patrón `NNN_descripcion.sql`.
    - Ejecutar `npm run verify:release` después de `npm run build` para verificar migraciones y ausencia de secretos en `dist/assets/`.
-5. **Validación:**
+5. **Modularización y buscador global del panel admin:**
+   - `AdminDashboard.tsx`, `LeadsManager.tsx` y `ProjectsManager.tsx` viven desacoplados en `src/components/admin/dashboard/`, `src/components/admin/leads/` y `src/components/admin/projects/`.
+   - El buscador rápido global `Cmd+K` / `Ctrl+K` (`AdminCommandPalette.tsx`) usa helpers puros en `src/utils/adminSearch.ts` (tests en `src/utils/adminSearch.test.ts`) y `adminSearchService.ts` con respaldo en RPC `search_admin_global` (`021_admin_global_search_rpc.sql`).
+   - Helpers puros de proyectos (`src/components/admin/projects/projectConfig.ts`) cuentan con pruebas en `tests/projectConfig.test.ts`.
+6. **Validación:**
    - Frontend + API typecheck: `npm run lint`
    - Tests unitarios: `npm test` (`bun test src/utils/*.test.ts tests/*.test.ts`)
    - Build: `npm run build`

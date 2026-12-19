@@ -2,7 +2,7 @@
 
 Este proyecto utiliza **Supabase** (PostgreSQL, Auth con MFA, Storage privado y RLS) junto con **Vercel Serverless Functions** en `/api/*`.
 
-## Tablas principales (`supabase/migrations/001` – `020`)
+## Tablas principales (`supabase/migrations/001` – `021`)
 
 - `blog_articles` — Artículos del blog (incluye borradores `is_published = false` visibles solo para admins).
 - `generated_articles` — Historial de artículos generados con IA.
@@ -16,7 +16,7 @@ Este proyecto utiliza **Supabase** (PostgreSQL, Auth con MFA, Storage privado y 
 
 ## Migraciones SQL
 
-Ubicadas en `supabase/migrations/` con formato `NNN_nombre.sql` (`001_initial_schema.sql` hasta `020_lead_to_project_conversion.sql`).
+Ubicadas en `supabase/migrations/` con formato `NNN_nombre.sql` (`001_initial_schema.sql` hasta `021_admin_global_search_rpc.sql`).
 
 Aplicar en orden desde Supabase SQL Editor o con Supabase CLI:
 
@@ -32,6 +32,7 @@ Aspectos clave de seguridad ya incluidos en migraciones:
 - `017_security_audit_hardening.sql`: exige `aal2` en `verify_admin()` si el usuario tiene MFA verificado y restringe tipos MIME permitidos en `project-files`.
 - `018_security_audit_deep_hardening.sql`: tokens CSPRNG y validaciones reforzadas.
 - `020_lead_to_project_conversion.sql`: columna `projects.source_lead_id` (única cuando no es nula) y RPC atómico admin-only `convert_lead_to_project(...)`.
+- `021_admin_global_search_rpc.sql`: RPC `STABLE SECURITY DEFINER` admin-only `search_admin_global(p_query, p_limit)` para el buscador rápido `Cmd+K` / `Ctrl+K` (escapa comodines `ILIKE`, exige `verify_admin()` y proyecta solo columnas mínimas sin tokens privados).
 
 ## Funciones Serverless (`/api/*`)
 
@@ -48,4 +49,4 @@ Aspectos clave de seguridad ya incluidos en migraciones:
 
 - `supabase.ts` / `supabaseClient.ts` — Cliente Supabase configurado desde `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`.
 - `backend.ts` — `blogService` (CRUD completo: `getArticles`, `getAllArticles`, `getArticleBySlug`, `createArticle`, `updateArticle`, `togglePublished`, `deleteArticle`), `aiGenerationService`, `contactService`, `newsletterService`, `analyticsService`, `adminOverviewService`.
-- `projectService.ts`, `userService.ts`, `feedbackService.ts`, `activityService.ts`, `appearanceService.ts`, `authService.ts`, `adminRole.ts`, `aiAdminGuard.ts`.
+- `projectService.ts`, `userService.ts`, `feedbackService.ts`, `activityService.ts`, `appearanceService.ts`, `adminSearchService.ts` (con fallback automático en cliente si aún no se aplicó `021`), `authService.ts`, `adminRole.ts`, `aiAdminGuard.ts`.
