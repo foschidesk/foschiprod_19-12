@@ -200,7 +200,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
   if (error) {
     const msg = String(error.message || '').toLowerCase()
     if (error.code === '23505' || msg.includes('duplicate')) {
-      sendJson(req, res, { success: true, alreadySubscribed: true }, 200, origin)
+      sendJson(req, res, { success: true }, 200, origin)
       return
     }
     sendJson(req, res, { error: 'No pudimos registrar tu suscripción. Probá nuevamente.' }, 500, origin)

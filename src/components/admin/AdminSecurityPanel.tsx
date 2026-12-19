@@ -20,6 +20,7 @@ import projectService from '../../services/projectService'
 import supabase from '../../services/supabase'
 import db from '../../services/supabaseClient'
 import { isTurnstileEnabled } from '../TurnstileWidget'
+import { computePortalTokenStats, type PortalTokenStats } from '../../utils/portalTokenStats'
 
 interface TotpFactorSummary {
   id: string
@@ -62,13 +63,14 @@ export default function AdminSecurityPanel() {
   const [cleanupError, setCleanupError] = useState<string | null>(null)
 
   // Portal token hygiene summary
-  const [tokenStats, setTokenStats] = useState<{
-    loading: boolean
-    active: number
-    expiringSoon: number
-    expired: number
-    missing: number
-  }>({ loading: true, active: 0, expiringSoon: 0, expired: 0, missing: 0 })
+  const [tokenStats, setTokenStats] = useState<{ loading: boolean } & PortalTokenStats>({
+    loading: true,
+    active: 0,
+    expiringSoon: 0,
+    expired: 0,
+    legacyNoExpiry: 0,
+    missing: 0,
+  })
 
   const loadMfaFactors = async () => {
     setLoadingMfa(true)
@@ -97,31 +99,7 @@ export default function AdminSecurityPanel() {
       .getProjects()
       .then((projects) => {
         if (!active) return
-        const now = Date.now()
-        const soonMs = 14 * 24 * 60 * 60 * 1000
-        let activeCount = 0
-        let expiringSoon = 0
-        let expired = 0
-        let missing = 0
-        for (const p of projects) {
-          if (!p.client_token) {
-            missing += 1
-            continue
-          }
-          if (!p.client_token_expires_at) {
-            activeCount += 1
-            continue
-          }
-          const expMs = new Date(p.client_token_expires_at).getTime()
-          if (Number.isFinite(expMs)) {
-            if (expMs <= now) expired += 1
-            else if (expMs - now <= soonMs) expiringSoon += 1
-            else activeCount += 1
-          } else {
-            activeCount += 1
-          }
-        }
-        setTokenStats({ loading: false, active: activeCount, expiringSoon, expired, missing })
+        setTokenStats({ loading: false, ...computePortalTokenStats(projects) })
       })
       .catch(() => {
         if (active) setTokenStats((prev) => ({ ...prev, loading: false }))
@@ -617,29 +595,42 @@ export default function AdminSecurityPanel() {
             <span>Verificando vigencia de tokens de portal...</span>
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-            <div className={`p-3.5 rounded-2xl border ${isDark ? 'bg-gray-950/60 border-gray-800' : 'bg-slate-50 border-slate-200'}`}>
-              <span className="text-[11px] text-gray-400 block mb-1">Vigentes</span>
-              <span className="text-xl font-bold font-mono text-emerald-500">{tokenStats.active}</span>
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 text-xs">
+              <div className={`p-3.5 rounded-2xl border ${isDark ? 'bg-gray-950/60 border-gray-800' : 'bg-slate-50 border-slate-200'}`}>
+                <span className="text-[11px] text-gray-400 block mb-1">Vigentes</span>
+                <span className="text-xl font-bold font-mono text-emerald-500">{tokenStats.active}</span>
+              </div>
+              <div className={`p-3.5 rounded-2xl border ${isDark ? 'bg-gray-950/60 border-gray-800' : 'bg-slate-50 border-slate-200'}`}>
+                <span className="text-[11px] text-gray-400 block mb-1">Vencen &lt; 14 días</span>
+                <span className={`text-xl font-bold font-mono ${tokenStats.expiringSoon > 0 ? 'text-amber-500' : isDark ? 'text-gray-300' : 'text-slate-700'}`}>
+                  {tokenStats.expiringSoon}
+                </span>
+              </div>
+              <div className={`p-3.5 rounded-2xl border ${isDark ? 'bg-gray-950/60 border-gray-800' : 'bg-slate-50 border-slate-200'}`}>
+                <span className="text-[11px] text-gray-400 block mb-1">Expirados</span>
+                <span className={`text-xl font-bold font-mono ${tokenStats.expired > 0 ? 'text-red-500' : isDark ? 'text-gray-300' : 'text-slate-700'}`}>
+                  {tokenStats.expired}
+                </span>
+              </div>
+              <div className={`p-3.5 rounded-2xl border ${tokenStats.legacyNoExpiry > 0 ? (isDark ? 'bg-amber-500/5 border-amber-500/30' : 'bg-amber-50 border-amber-200') : (isDark ? 'bg-gray-950/60 border-gray-800' : 'bg-slate-50 border-slate-200')}`}>
+                <span className="text-[11px] text-gray-400 block mb-1">Sin vencimiento (legado)</span>
+                <span className={`text-xl font-bold font-mono ${tokenStats.legacyNoExpiry > 0 ? 'text-amber-500' : isDark ? 'text-gray-300' : 'text-slate-700'}`}>
+                  {tokenStats.legacyNoExpiry}
+                </span>
+              </div>
+              <div className={`p-3.5 rounded-2xl border ${isDark ? 'bg-gray-950/60 border-gray-800' : 'bg-slate-50 border-slate-200'}`}>
+                <span className="text-[11px] text-gray-400 block mb-1">Sin token</span>
+                <span className={`text-xl font-bold font-mono ${isDark ? 'text-gray-300' : 'text-slate-700'}`}>
+                  {tokenStats.missing}
+                </span>
+              </div>
             </div>
-            <div className={`p-3.5 rounded-2xl border ${isDark ? 'bg-gray-950/60 border-gray-800' : 'bg-slate-50 border-slate-200'}`}>
-              <span className="text-[11px] text-gray-400 block mb-1">Vencen &lt; 14 días</span>
-              <span className={`text-xl font-bold font-mono ${tokenStats.expiringSoon > 0 ? 'text-amber-500' : isDark ? 'text-gray-300' : 'text-slate-700'}`}>
-                {tokenStats.expiringSoon}
-              </span>
-            </div>
-            <div className={`p-3.5 rounded-2xl border ${isDark ? 'bg-gray-950/60 border-gray-800' : 'bg-slate-50 border-slate-200'}`}>
-              <span className="text-[11px] text-gray-400 block mb-1">Expirados</span>
-              <span className={`text-xl font-bold font-mono ${tokenStats.expired > 0 ? 'text-red-500' : isDark ? 'text-gray-300' : 'text-slate-700'}`}>
-                {tokenStats.expired}
-              </span>
-            </div>
-            <div className={`p-3.5 rounded-2xl border ${isDark ? 'bg-gray-950/60 border-gray-800' : 'bg-slate-50 border-slate-200'}`}>
-              <span className="text-[11px] text-gray-400 block mb-1">Sin token</span>
-              <span className={`text-xl font-bold font-mono ${isDark ? 'text-gray-300' : 'text-slate-700'}`}>
-                {tokenStats.missing}
-              </span>
-            </div>
+            {tokenStats.legacyNoExpiry > 0 && (
+              <p className="text-[11px] text-amber-500">
+                Hay {tokenStats.legacyNoExpiry} portal{tokenStats.legacyNoExpiry === 1 ? '' : 'es'} legado sin fecha de expiración. Rotá su token desde Proyectos para fijar vigencia de 90 días.
+              </p>
+            )}
           </div>
         )}
       </div>

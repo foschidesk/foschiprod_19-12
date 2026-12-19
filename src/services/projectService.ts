@@ -194,7 +194,10 @@ export async function validateProjectFileSignature(file: File): Promise<{ valid:
 
     return { valid: true }
   } catch {
-    return { valid: true }
+    return {
+      valid: false,
+      error: 'No fue posible validar la integridad del archivo seleccionado.',
+    }
   }
 }
 
@@ -461,7 +464,25 @@ export const projectService = {
       }
 
       // Fallback compatible si la migración 020 aún no fue aplicada en Supabase
-      const createdRes = await this.createProject({
+      try {
+        const { data: existingRows, error: lookupErr } = await db
+          .from<Project>('projects')
+          .select('*')
+          .eq('source_lead_id', lead.id)
+          .limit(1)
+        if (!lookupErr && Array.isArray(existingRows) && existingRows.length > 0 && existingRows[0]?.id) {
+          await db
+            .from('contact_messages')
+            .update({ status: 'converted', responded: true, updated_at: new Date().toISOString() })
+            .eq('id', lead.id)
+          dispatchAppEvent(APP_EVENTS.LEAD_UPDATED, { id: lead.id, status: 'converted' })
+          return { data: existingRows[0], alreadyExisted: true, usedFallback: true }
+        }
+      } catch {
+        // Ignorar si la columna source_lead_id aún no existe en este entorno
+      }
+
+      const baseDraftInput: CreateProjectInput = {
         title: draft.title,
         slug: draft.slug,
         client_name: draft.client_name,
@@ -471,7 +492,18 @@ export const projectService = {
         priority: draft.priority,
         description: draft.description || undefined,
         notes: draft.notes || undefined,
-      })
+        source_lead_id: lead.id,
+      }
+
+      let createdRes = await this.createProject(baseDraftInput)
+      if (
+        createdRes.error &&
+        /source_lead_id/i.test(createdRes.error) &&
+        /(column|does not exist|schema cache)/i.test(createdRes.error)
+      ) {
+        const { source_lead_id: _omit, ...legacyInput } = baseDraftInput
+        createdRes = await this.createProject(legacyInput)
+      }
 
       if (createdRes.error || !createdRes.data) {
         return { data: null, error: createdRes.error || 'No se pudo crear el proyecto desde el lead.' }
@@ -760,7 +792,11 @@ export const projectService = {
       const uniquePart =
         typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
           ? crypto.randomUUID().slice(0, 8)
-          : Math.random().toString(36).slice(2, 10)
+          : (() => {
+              const bytes = new Uint8Array(4)
+              crypto.getRandomValues(bytes)
+              return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
+            })()
       const fileKey = `${projectId}/${Date.now()}-${uniquePart}-${safeFileName}`
 
       // 1. Subir al bucket privado `project-files`
@@ -817,6 +853,12 @@ export const projectService = {
    */
   async deleteProjectFile(fileId: string, fileKey?: string): Promise<{ success: boolean; error?: string }> {
     try {
+      const { error } = await db.from<ProjectFile>('project_files').delete().eq('id', fileId)
+
+      if (error) {
+        return { success: false, error: error.message || 'No fue posible eliminar el archivo.' }
+      }
+
       if (fileKey) {
         try {
           const { error: storageErr } = await supabase.storage.from('project-files').remove([fileKey])
@@ -826,12 +868,6 @@ export const projectService = {
         } catch (storageErr) {
           console.warn('[projectService] Advertencia al eliminar de storage:', storageErr)
         }
-      }
-
-      const { error } = await db.from<ProjectFile>('project_files').delete().eq('id', fileId)
-
-      if (error) {
-        return { success: false, error: error.message || 'No fue posible eliminar el archivo.' }
       }
 
       return { success: true }
@@ -989,12 +1025,11 @@ export const projectService = {
         return acc + itemCost
       }, 0)
 
-      if (calculatedSpent > 0) {
-        await db
-          .from<Project>('projects')
-          .update({ spent: Math.round(calculatedSpent), updated_at: new Date().toISOString() })
-          .eq('id', projectId)
-      }
+      const roundedSpent = Math.max(0, Math.round(calculatedSpent))
+      await db
+        .from<Project>('projects')
+        .update({ spent: roundedSpent, updated_at: new Date().toISOString() })
+        .eq('id', projectId)
 
       return calculatedSpent
     } catch {

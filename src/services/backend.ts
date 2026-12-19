@@ -1,9 +1,8 @@
 import db from './supabaseClient'
-import supabase, { SUPABASE_URL, SUPABASE_ANON_KEY, isSupabaseConfigured } from './supabase'
+import { SUPABASE_URL, SUPABASE_ANON_KEY, isSupabaseConfigured } from './supabase'
 import { getSessionAccessTokenAsync } from './adminRole'
 import { publicAnalytics } from './publicAnalytics'
 import { APP_EVENTS, dispatchAppEvent } from '../utils/appEvents'
-import { isTurnstileEnabled } from '../components/TurnstileWidget'
 import {
   defaultEmojiForCategory,
   estimateReadTime,
@@ -117,7 +116,9 @@ export const blogService = {
       const baseSlug = slugifyBlogTitle(customSlug || rawTitle)
 
       // Ensure unique slug with short hash when auto-generated from title
-      const uniqueSuffix = Math.random().toString(36).substring(2, 7)
+      const uniqueBytes = new Uint8Array(3)
+      crypto.getRandomValues(uniqueBytes)
+      const uniqueSuffix = Array.from(uniqueBytes, (b) => b.toString(16).padStart(2, '0')).join('')
       const slug = customSlug ? baseSlug : `${baseSlug}-${uniqueSuffix}`
 
       const content = article.content || ''
@@ -578,9 +579,7 @@ export const contactService = {
       responded: false,
     }
 
-    const turnstileSiteKey = isTurnstileEnabled
-
-    // Intentar primero vía Serverless /api/public-submit (Turnstile + rate limit distribuido)
+    // Enviar exclusivamente vía Serverless /api/public-submit (Turnstile + rate limit distribuido)
     try {
       const apiRes = await fetch('/api/public-submit', {
         method: 'POST',
@@ -598,66 +597,30 @@ export const contactService = {
         return { success: true }
       }
 
-      if (apiRes.status !== 404 && apiRes.status !== 405) {
-        const apiErr = await apiRes.json().catch(() => null)
-        if (apiRes.status === 429 && !apiErr?.error) {
-          const retrySec = Number(apiRes.headers.get('Retry-After') || apiErr?.retryAfterSeconds || 0)
-          const mins = retrySec > 0 ? Math.max(1, Math.ceil(retrySec / 60)) : 5
-          return {
-            success: false,
-            error: `Demasiados envíos recientes. Esperá ${mins} min antes de reintentar.`,
-          }
-        }
+      const apiErr = await apiRes.json().catch(() => null)
+      if (apiRes.status === 429 && !apiErr?.error) {
+        const retrySec = Number(apiRes.headers.get('Retry-After') || apiErr?.retryAfterSeconds || 0)
+        const mins = retrySec > 0 ? Math.max(1, Math.ceil(retrySec / 60)) : 5
         return {
           success: false,
-          error: apiErr?.error || 'No pudimos enviar el mensaje. Intentá nuevamente.',
+          error: `Demasiados envíos recientes. Esperá ${mins} min antes de reintentar.`,
         }
+      }
+      if (apiRes.status === 404 || apiRes.status === 405) {
+        return {
+          success: false,
+          error: 'El servicio seguro de envíos no está disponible en este momento. Probá nuevamente más tarde.',
+        }
+      }
+      return {
+        success: false,
+        error: apiErr?.error || 'No pudimos enviar el mensaje. Intentá nuevamente.',
       }
     } catch {
-      if (turnstileSiteKey) {
-        return {
-          success: false,
-          error: 'No se pudo conectar con el servicio de validación anti-bot. Probá nuevamente.',
-        }
+      return {
+        success: false,
+        error: 'No se pudo conectar con el servidor para validar y enviar tu mensaje. Probá nuevamente.',
       }
-    }
-
-    // Fallback directo en vista previa local Vite (solo si Turnstile no está habilitado)
-    if (turnstileSiteKey) {
-      return { success: false, error: 'Endpoint de validación anti-bot no disponible.' }
-    }
-
-    try {
-      // Sin .select() porque el rol anon tiene INSERT pero no SELECT bajo RLS
-      const { error } = await supabase.from('contact_messages').insert([payload])
-
-      if (error) {
-        if (!isSupabaseConfigured) {
-          return { success: false, error: error.message }
-        }
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/contact_messages`, {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-            apikey: SUPABASE_ANON_KEY,
-            'Content-Type': 'application/json',
-            Prefer: 'return=minimal',
-          },
-          body: JSON.stringify([payload]),
-        })
-
-        if (!res.ok) {
-          const errText = await res.text()
-          return { success: false, error: errText || error.message }
-        }
-      }
-
-      dispatchAppEvent(APP_EVENTS.LEAD_CREATED, payload)
-
-      return { success: true }
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Error al enviar mensaje'
-      return { success: false, error: msg }
     }
   },
 
@@ -885,7 +848,7 @@ export const newsletterService = {
     name?: string,
     honeypot?: string,
     turnstileToken?: string | null
-  ): Promise<{ success: boolean; alreadySubscribed?: boolean; error?: string }> {
+  ): Promise<{ success: boolean; error?: string }> {
     if (honeypot && honeypot.trim().length > 0) {
       return { success: true }
     }
@@ -901,9 +864,7 @@ export const newsletterService = {
       is_active: true,
     }
 
-    const turnstileSiteKey = isTurnstileEnabled
-
-    // Intentar primero vía Serverless /api/public-submit (Turnstile + rate limit distribuido)
+    // Enviar exclusivamente vía Serverless /api/public-submit (Turnstile + rate limit distribuido)
     try {
       const apiRes = await fetch('/api/public-submit', {
         method: 'POST',
@@ -917,68 +878,33 @@ export const newsletterService = {
       })
 
       if (apiRes.ok) {
-        const okData = await apiRes.json().catch(() => null)
-        return {
-          success: true,
-          alreadySubscribed: Boolean(okData?.alreadySubscribed),
-        }
-      }
-
-      if (apiRes.status !== 404 && apiRes.status !== 405) {
-        const apiErr = await apiRes.json().catch(() => null)
-        if (apiRes.status === 429 && !apiErr?.error) {
-          const retrySec = Number(apiRes.headers.get('Retry-After') || apiErr?.retryAfterSeconds || 0)
-          const mins = retrySec > 0 ? Math.max(1, Math.ceil(retrySec / 60)) : 5
-          return {
-            success: false,
-            error: `Demasiados intentos de suscripción. Probá nuevamente en ${mins} min.`,
-          }
-        }
-        return {
-          success: false,
-          error: apiErr?.error || 'No pudimos registrar tu suscripción. Probá nuevamente.',
-        }
-      }
-    } catch {
-      if (turnstileSiteKey) {
-        return {
-          success: false,
-          error: 'No se pudo conectar con el servicio de validación anti-bot. Probá nuevamente.',
-        }
-      }
-    }
-
-    if (turnstileSiteKey) {
-      return { success: false, error: 'Endpoint de validación anti-bot no disponible.' }
-    }
-
-    try {
-      if (!isSupabaseConfigured) {
-        return { success: false, error: 'Supabase no está configurado.' }
-      }
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/newsletter_subscribers`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-          apikey: SUPABASE_ANON_KEY,
-          'Content-Type': 'application/json',
-          Prefer: 'return=minimal',
-        },
-        body: JSON.stringify([payload]),
-      })
-
-      if (res.ok) {
         return { success: true }
       }
 
-      const text = await res.text()
-      if (res.status === 409 || text.includes('23505') || text.toLowerCase().includes('duplicate')) {
-        return { success: true, alreadySubscribed: true }
+      const apiErr = await apiRes.json().catch(() => null)
+      if (apiRes.status === 429 && !apiErr?.error) {
+        const retrySec = Number(apiRes.headers.get('Retry-After') || apiErr?.retryAfterSeconds || 0)
+        const mins = retrySec > 0 ? Math.max(1, Math.ceil(retrySec / 60)) : 5
+        return {
+          success: false,
+          error: `Demasiados intentos de suscripción. Probá nuevamente en ${mins} min.`,
+        }
       }
-
-      return { success: false, error: 'No pudimos registrar tu suscripción. Probá nuevamente.' }
+      if (apiRes.status === 404 || apiRes.status === 405) {
+        return {
+          success: false,
+          error: 'El servicio seguro de suscripción no está disponible en este momento. Probá nuevamente más tarde.',
+        }
+      }
+      return {
+        success: false,
+        error: apiErr?.error || 'No pudimos registrar tu suscripción. Probá nuevamente.',
+      }
     } catch {
-      return { success: false, error: 'Error de conexión al suscribirte.' }
+      return {
+        success: false,
+        error: 'No se pudo conectar con el servidor para validar tu suscripción. Probá nuevamente.',
+      }
     }
   },
 }

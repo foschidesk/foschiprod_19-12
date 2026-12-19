@@ -34,13 +34,16 @@ export async function verifyAdminFromServer(userId: string): Promise<RoleCheckRe
   }
 
   const accessToken = await getSessionAccessTokenAsync()
+  if (!accessToken) {
+    return { isAdmin: false, checkFailed: false, error: 'No hay una sesión activa.' }
+  }
 
   // 1) RPC verify_admin() vía PostgREST de Supabase
   try {
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
       apikey: SUPABASE_ANON_KEY,
-      Authorization: `Bearer ${accessToken || SUPABASE_ANON_KEY}`,
+      Authorization: `Bearer ${accessToken}`,
     }
 
     const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/verify_admin`, {

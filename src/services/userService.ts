@@ -32,10 +32,13 @@ export const userService = {
 
     try {
       const accessToken = await getSessionAccessTokenAsync()
+      if (!accessToken) {
+        return { data: [], error: 'Sesión expirada. Volvé a iniciar sesión como administrador.' }
+      }
       const headers: Record<string, string> = {
         'Content-Type': 'application/json',
         apikey: SUPABASE_ANON_KEY,
-        Authorization: `Bearer ${accessToken || SUPABASE_ANON_KEY}`,
+        Authorization: `Bearer ${accessToken}`,
       }
 
       const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/list_all_users`, {
@@ -72,10 +75,13 @@ export const userService = {
 
     try {
       const accessToken = await getSessionAccessTokenAsync()
+      if (!accessToken) {
+        return { success: false, error: 'Sesión expirada. Volvé a iniciar sesión como administrador.' }
+      }
       const headers: Record<string, string> = {
         'Content-Type': 'application/json',
         apikey: SUPABASE_ANON_KEY,
-        Authorization: `Bearer ${accessToken || SUPABASE_ANON_KEY}`,
+        Authorization: `Bearer ${accessToken}`,
       }
 
       const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/toggle_user_admin_role`, {

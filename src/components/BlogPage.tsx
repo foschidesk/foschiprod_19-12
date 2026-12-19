@@ -599,18 +599,12 @@ export default function BlogPage() {
     setNewsletterTurnstileReset((prev) => prev + 1)
 
     if (res.success) {
-      analyticsService.trackEvent('newsletter_subscribe', '/blog', {
-        alreadySubscribed: Boolean(res.alreadySubscribed),
-      })
+      analyticsService.trackEvent('newsletter_subscribe', '/blog')
       setNewsletterStatus({
         type: 'success',
-        message: res.alreadySubscribed
-          ? isEn
-            ? 'Your email is already subscribed to our biweekly guides.'
-            : 'Tu email ya estaba registrado en nuestras guías semanales.'
-          : isEn
-            ? 'Subscription confirmed! We will send you our upcoming practical guides.'
-            : '¡Suscripción confirmada! Te enviaremos nuestras próximas guías prácticas.',
+        message: isEn
+          ? 'Subscription received! We will send you our upcoming practical guides.'
+          : '¡Gracias por suscribirte! Te enviaremos nuestras próximas guías prácticas.',
       })
       setNewsletterEmail('')
       setNewsletterWebsite('')
