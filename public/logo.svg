@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 64" fill="none" width="320" height="64">
+  <defs>
+    <linearGradient id="logo-main-grad" x1="12" y1="48" x2="32" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f97316" />
+      <stop offset="100%" stop-color="#ef4444" />
+    </linearGradient>
+    <linearGradient id="logo-cursor-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f97316" />
+      <stop offset="100%" stop-color="#ef4444" />
+    </linearGradient>
+  </defs>
+  <g transform="translate(0, 0)">
+    <path d="M12 0 H52 L44 16 H28 V28 H44 L36 44 H12 V0 Z" fill="#0f172a" />
+    <path d="M12 48 H32 L24 64 H12 V48 Z" fill="url(#logo-main-grad)" />
+  </g>
+  <text x="76" y="44" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="34" font-weight="800" letter-spacing="-0.5" fill="#0f172a">
+    FoschiDesk<tspan font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" fill="url(#logo-cursor-grad)">_</tspan>
+  </text>
+</svg>

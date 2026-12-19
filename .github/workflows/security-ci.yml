@@ -1,0 +1,45 @@
+name: Security & Build CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  schedule:
+    - cron: '0 9 * * 1'
+
+jobs:
+  verify-security-and-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile || npm ci
+
+      - name: Frontend TypeScript check
+        run: npx tsc --noEmit
+
+      - name: Serverless API TypeScript check (NodeNext)
+        run: npm run typecheck:api
+
+      - name: Production Vite build
+        run: npm run build
+
+      - name: Release hygiene & bundle secret scan
+        run: npm run verify:release
+
+      - name: Dependency vulnerability audit
+        run: bun audit --audit-level=high

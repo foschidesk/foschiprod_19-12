@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Allow: /blog
+Disallow: /dashboard
+Disallow: /login
+Disallow: /portal/
+Disallow: /admin
+
+Sitemap: https://foschidesk.com/sitemap.xml

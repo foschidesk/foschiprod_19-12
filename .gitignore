@@ -1,0 +1,40 @@
+# Dependencias y builds generados
+node_modules/
+.next/
+dist/
+dev-dist/
+build/
+coverage/
+*.log
+
+# Tooling local, previews y despliegues
+.aistudio/
+.playwright-cli/
+.vercel/
+.supabase/
+.insforge
+.agent
+.agents
+.augment
+.claude
+.cline
+.github/copilot*
+.kilocode
+.qoder
+.qwen
+.roo
+.trae
+.windsurf
+
+# Archivos de sistema operativo
+.DS_Store
+Thumbs.db
+
+# Claves, certificados y entorno (NUNCA commitear)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
