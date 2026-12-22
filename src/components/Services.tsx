@@ -245,20 +245,37 @@ export default function Services() {
                 onMouseMove={handleSpotlightMove}
                 initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}
+                whileHover={
+                  shouldReduceMotion
+                    ? undefined
+                    : {
+                        scale: 1.015,
+                        y: -2,
+                        transition: { duration: 0.22, ease: [0.16, 1, 0.3, 1] },
+                      }
+                }
+                whileTap={
+                  shouldReduceMotion
+                    ? undefined
+                    : {
+                        scale: 0.995,
+                        transition: { duration: 0.12, ease: 'easeOut' },
+                      }
+                }
                 viewport={{ once: true, amount: 0.15 }}
                 transition={{
                   duration: 0.35,
                   delay: shouldReduceMotion ? 0 : idx * 0.04,
                   ease: [0.16, 1, 0.3, 1],
                 }}
-                className={`${service.spanClass} group relative overflow-hidden text-left rounded-2xl border p-6 sm:p-7 transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${
+                className={`${service.spanClass} service-card-glow group relative hover:z-10 focus-visible:z-10 overflow-hidden text-left rounded-2xl border p-6 sm:p-7 transition-[background-color,border-color,box-shadow] duration-300 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${
                   isDark
                     ? service.featured
-                      ? 'bg-gray-900/80 border-gray-800 hover:border-primary-500/50 hover:bg-gray-900'
-                      : 'bg-gray-900/55 border-gray-800 hover:border-primary-500/40 hover:bg-gray-900/80'
+                      ? 'bg-gray-900/80 border-gray-800 hover:border-primary-500/55 hover:bg-gray-900'
+                      : 'bg-gray-900/55 border-gray-800 hover:border-primary-500/45 hover:bg-gray-900/80'
                     : service.featured
-                      ? 'bg-white border-slate-200 hover:border-primary-500/60 shadow-sm hover:shadow-md'
-                      : 'bg-white border-slate-200 hover:border-primary-500/50 shadow-xs hover:shadow-md'
+                      ? 'bg-white border-slate-200 hover:border-primary-500/60 shadow-sm'
+                      : 'bg-white border-slate-200 hover:border-primary-500/50 shadow-xs'
                 }`}
               >
                 <SpotlightOverlay isDark={isDark} />
@@ -267,7 +284,7 @@ export default function Services() {
                     <div className="flex items-center justify-between gap-4 mb-5">
                       <div className="flex items-center gap-3 min-w-0">
                         <div
-                          className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${
+                          className={`service-card-icon w-12 h-12 rounded-xl flex items-center justify-center shrink-0 transition-[transform,box-shadow] duration-300 ease-out group-hover:scale-105 ${
                             isDark ? 'bg-primary-500/15 text-primary-400' : 'bg-primary-500/10 text-primary-600'
                           }`}
                         >
